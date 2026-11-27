@@ -27,6 +27,7 @@ pnpm exec wrangler secret put SESSION_SECRET   # 쿠키 서명용 무작위 값
 | 경로 | 내용 |
 |---|---|
 | `public/index.html` | V1 Timer 화면 (Now · R1~R6 집결 카드 · 다음 도착 · Arrivals 목록 · 시작값). PC(폭 1100px 이상) 운영자는 카드 2열 + 오른쪽 공용 화면 |
+| `public/guide.html` | 사용 가이드 (`/guide`, 로그인 없이 열림) |
 | `public/legacy.html` | 이전 화면 (`/legacy`) |
 | `public/fonts/` | D2Coding 웹폰트 (화면에 쓰는 글자만 남긴 것, SIL OFL) |
 | `public/voice/defense.*` | 이전 화면용 한글 안내 음성 |

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>V1 Timer 사용 가이드</title>
+<link rel="preload" href="/fonts/d2coding-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/d2coding-bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the timer: D2Coding, six colour tokens, dark. One reading column; each role is one card of numbered steps. */
+@font-face{font-family:"D2Coding";src:url("/fonts/d2coding-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"D2Coding";src:url("/fonts/d2coding-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--bg:#0c0c0d;--surface:#161617;--raised:#262628;--text:#ededee;--muted:#8e8e93;--accent:#ffb340;
+  --font:"D2Coding","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 var(--font);word-break:keep-all;overflow-wrap:anywhere;
+  padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:680px;margin:0 auto;display:grid;gap:14px}
+h1{margin:0;font-size:22px;line-height:1.3}
+.lead{margin:0;color:var(--muted)}
+.lead b{color:var(--text)}
+.card{background:var(--surface);border:1px solid var(--raised);border-radius:14px;padding:16px;display:grid;gap:10px}
+.card h2{margin:0;font-size:16px;display:flex;align-items:baseline;gap:8px}
+.card h2 .who{color:var(--accent)}
+.card h2 small{color:var(--muted);font-weight:400;font-size:13px}
+ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
+ol li{counter-increment:s;display:grid;grid-template-columns:1.8em minmax(0,1fr);gap:8px;align-items:baseline}
+ol li::before{content:counter(s);font-weight:700;color:var(--bg);background:var(--accent);border-radius:999px;width:1.6em;height:1.6em;display:inline-grid;place-items:center;font-size:12.5px;line-height:1}
+ol li b{color:var(--text)}
+ol li span{color:var(--muted)}
+.key{display:inline-block;border:1px solid color-mix(in srgb,var(--muted) 55%,var(--surface));border-radius:999px;padding:0 7px;font-size:12.5px;color:var(--text);white-space:nowrap}
+.goal{border-left:3px solid var(--accent);padding:6px 12px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));border-radius:0 8px 8px 0}
+.goal b{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px}
+dt{font-weight:700}
+dd{margin:0;color:var(--muted)}
+.open{display:inline-block;margin-top:2px;padding:12px 16px;border-radius:11px;background:var(--accent);color:var(--bg);font-weight:700;text-decoration:none;text-align:center}
+.open:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+footer{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>V1 Timer 사용 가이드</h1>
+  <p class="lead">상대 집결들이 솔라에 도착하는 시각을 모두에게 똑같이 보여 주는 수성 타이머입니다.</p>
+  <p class="goal"><b>목표</b> 첫 번째 집결이 도착한 직후, 다음 집결보다 먼저 우리 보충 병력이 솔라에 도착하기</p>
+
+  <section class="card" aria-labelledby="u">
+    <h2 id="u"><span class="who">사용자</span><small>보충 병력을 보내는 사람</small></h2>
+    <ol>
+      <li><p style="margin:0">접속 후 <b>화면을 한 번 누르기</b><br><span>하단 가운데 <span class="key">On</span>이면 음성이 나옵니다.</span></p></li>
+      <li><p style="margin:0"><b>메인 타이머를 보다가 내 행군시간 숫자에 출발</b><br><span>예: 솔라까지 36초면 "36"에 출발. 59~30, 10~1을 음성으로 불러 줍니다.</span></p></li>
+      <li><p style="margin:0">늦게 보냈다면 <b>다이아로 행군 가속</b></p></li>
+      <li><p style="margin:0"><b>Arrivals</b>의 Gap이 <b>5초 이상(주황)</b>이면 보충할 틈이 있다는 뜻</p></li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="o">
+    <h2 id="o"><span class="who">운영자</span><small>상대 집결을 입력하는 1~2명</small></h2>
+    <ol>
+      <li><p style="margin:0"><b>이름</b>: 상대 집결장 이름을 R1~R6에 등록</p></li>
+      <li><p style="margin:0"><b>March</b>: 집결장별 행군시간 입력<br><span>바뀌었다는 제보가 오면 바로 수정</span></p></li>
+      <li><p style="margin:0"><b>Rally time set</b>: Start를 누를 집결 시간 정하기<br><span>예: 04:50</span></p></li>
+      <li><p style="margin:0"><b>Start</b>: 게임 화면에서 그 시간이 되면 해당 카드의 <span class="key">▶ Start</span></p></li>
+      <li><p style="margin:0"><b>보정</b>: 늦거나 빠르면 게임 화면과 같아지도록<br><span class="key">−10s</span> <span class="key">−1s</span> <span class="key">−0.1s</span> <span class="key">+0.1s</span> <span class="key">+1s</span> <span class="key">+10s</span></p></li>
+    </ol>
+    <p class="lead" style="margin:0">한 명이 주도하고, 나머지는 같은 화면을 보며 어긋난 값을 함께 맞춥니다.</p>
+  </section>
+
+  <section class="card" aria-labelledby="b">
+    <h2 id="b">그 밖의 버튼</h2>
+    <dl>
+      <dt>Stop</dt><dd>잘못 시작한 집결 멈춤</dd>
+      <dt>Switching</dt><dd>모든 화면에 경고와 음성</dd>
+      <dt>On / Off</dt><dd>내 기기 소리 켜기·끄기</dd>
+      <dt>Now 아래 ▶</dt><dd>Sync(내 시계 다시 맞추기), 게임 시계 보정</dd>
+      <dt>왼쪽 아래 알약</dt><dd>운영자가 사용자 화면 미리보기</dd>
+    </dl>
+  </section>
+
+  <a class="open" href="/">V1 Timer 열기 (비밀번호 필요)</a>
+  <footer>V1 Timer · 수성 타이머</footer>
+</main>
+</body>
+</html>

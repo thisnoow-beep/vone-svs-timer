@@ -185,8 +185,10 @@ export default {
     }
     if (url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
 
-    // Page and voice files are only served after login. Fonts are public: the login screen uses them too.
-    if (!role && !url.pathname.startsWith("/fonts/")) {
+    // Page and voice files are only served after login. Public without login: fonts (the login screen uses them)
+    // and the user guide (/guide), which is meant to be shared as a plain link.
+    const isPublic = url.pathname.startsWith("/fonts/") || url.pathname === "/guide" || url.pathname === "/guide.html";
+    if (!role && !isPublic) {
       const wantsPage = request.method === "GET" && (request.headers.get("Accept") || "").includes("text/html");
       return wantsPage ? loginPage(env) : new Response("Unauthorized", { status: 401 });
     }
