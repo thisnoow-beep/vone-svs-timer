@@ -153,6 +153,36 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 .alert-banner{position:fixed;left:0;right:0;top:0;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));background:var(--accent);color:var(--bg);font-weight:700;font-size:22px;letter-spacing:.2em;text-align:center;animation:blink .5s steps(2,end) infinite}
 @keyframes blink{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.alert-banner{animation:none}}
+/* ---- multi rally (R1-R4) ---- */
+.rallies{display:grid;gap:8px}
+.rrow{display:grid;grid-template-columns:2.6em minmax(0,1fr) 6.2em;gap:8px;align-items:center;padding:6px;border-radius:12px;background:var(--bg);border:1.5px solid transparent;cursor:pointer}
+.rrow.sel{border-color:var(--accent)}
+.rrow .rid{font-weight:700;font-size:17px;text-align:center}
+.rrow .rinfo{display:grid;gap:0;min-width:0}
+.rrow .rmain{font-weight:700;font-size:22px;line-height:1.15}
+.rrow .rmain .t{font-size:.6em;color:var(--muted)}
+.rrow .rsub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .btn{min-height:48px;padding:6px 8px}
+.rrow .btn.stop{background:var(--raised);color:var(--text)}
+.edit-sec{display:grid;gap:8px;border-top:1px solid var(--raised);padding-top:12px}
+.edit-sec:first-child{border-top:0;padding-top:0}
+.edit-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.edit-head .val{font-weight:700;font-size:26px}
+.edit-head .val .t{font-size:.55em;color:var(--muted)}
+.edit-head .mmss input{font-size:20px;padding:7px 4px;width:3em}
+.edit-head .mmss .colon{font-size:20px}
+.steps button:disabled{opacity:.35;cursor:not-allowed}
+.list{display:grid;gap:0}
+.lrow{display:grid;grid-template-columns:2.4em minmax(0,1fr) minmax(0,1fr) 4.4em;gap:6px;align-items:baseline;padding:8px 2px;border-top:1px solid var(--raised);font-variant-numeric:tabular-nums}
+.lrow.head{border-top:0;color:var(--muted);font-size:12.5px;padding-block:0 4px}
+.lrow .rid{font-weight:700}
+.lrow .left{font-weight:700;font-size:19px}
+.lrow .left .t{font-size:.6em;color:var(--muted)}
+.lrow .gap{text-align:right;color:var(--muted)}
+.lrow .gap.wide{color:var(--accent);font-weight:700}
+.lrow.next .left,.lrow.next .rid{color:var(--accent)}
+.lrow.done{opacity:.45}
+.lrow .eta{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -175,32 +205,26 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
       <button type="button" class="sync" id="syncBtn" title="서버 시각에 다시 맞추기 / Resync with server">Sync</button>
       <button type="button" class="op-only" data-offset="-1000" title="게임 시계 −1초 / Clock −1 s">−1</button>
       <button type="button" class="op-only" data-offset="-100" title="게임 시계 −0.1초 / Clock −0.1 s">−0.1</button>
-      <button type="button" class="op-only" data-offset="0" id="offsetText" title="게임 시계 보정값, 누르면 0 / Clock offset, tap to reset">±0.0</button>
+      <button type="button" class="op-only" data-offset="0" id="offsetText" title="게임 시계 보정값, 누르면 0 / Clock offset, tap to reset">0.0</button>
       <button type="button" class="op-only" data-offset="100" title="게임 시계 +0.1초 / Clock +0.1 s">+0.1</button>
       <button type="button" class="op-only" data-offset="1000" title="게임 시계 +1초 / Clock +1 s">+1</button>
     </div>
     </div></div>
   </section>
 
-  <!-- operator only: start / stop, above the timer -->
-  <section class="panel op-card control" hidden aria-label="시작·중지 Start·Stop">
-    <div class="row stack">
-      <button type="button" class="btn primary" id="startBtn"></button>
-      <button type="button" class="btn" id="stopBtn">■ Stop</button>
-    </div>
+  <!-- operator only: one row per enemy rally; Start when it opens in game, tap a row to correct it below -->
+  <section class="panel op-card control" hidden aria-labelledby="ralliesTitle">
+    <span class="lbl card-title" id="ralliesTitle">Enemy Rallies</span>
+    <div class="rallies" id="rallies"></div>
     <button type="button" class="btn switching" id="emgBtn">Switching</button>
     <div class="msg" id="msg" role="status"></div>
   </section>
 
+  <!-- everyone: the next arrival, big -->
   <section class="hero" id="hero" data-state="idle">
     <div class="hero-label" id="heroLabel"></div>
     <div class="remain" id="remain" role="timer">--:--</div>
     <div class="progress" aria-hidden="true"><i id="bar"></i></div>
-    <div class="eta">
-      <span class="lbl">SFC ETA&nbsp;(UTC)</span>
-      <span class="big num" id="arriveUtc">--:--:--</span>
-      <span class="kst">KST <span class="num" id="arriveKst">--:--:--</span></span>
-    </div>
     <div class="steps3 stack" id="flow" hidden>
       <div><span class="lbl">Departure</span><span class="num" id="flowRally">--:--:--</span></div>
       <div><span class="lbl">March</span><span class="num" id="flowMarch">--:--</span></div>
@@ -209,42 +233,44 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
     <div class="hint" id="hint"></div>
   </section>
 
-  <!-- live: rally time left until departure (shown only while a timer runs); the operator corrects a late Start here -->
-  <section class="panel left-card" id="leftCard" hidden aria-labelledby="leftTitle">
-    <span class="lbl card-title" id="leftTitle">Enemy Rally time left</span>
-    <div class="left-time num" id="leftTime">--:--<span class="t">.-</span></div>
-    <div class="steps op-only" aria-label="Rally time left correction">
-      <button type="button" data-wait="-10000">−10</button>
-      <button type="button" data-wait="-1000">−1</button>
-      <button type="button" data-wait="-100">−0.1</button>
-      <button type="button" data-wait="100">+0.1</button>
-      <button type="button" data-wait="1000">+1</button>
-      <button type="button" data-wait="10000">+10</button>
-    </div>
+  <!-- everyone: every rally in arrival order, with the gap to the one before -->
+  <section class="panel" id="listCard" hidden aria-labelledby="listTitle">
+    <span class="lbl card-title" id="listTitle">Arrivals</span>
+    <div class="list" id="list"></div>
   </section>
 
-
-
-  <section class="panel op-card" hidden aria-labelledby="marchTitle">
-    <span class="lbl card-title" id="marchTitle">Leader march time</span>
-    <span class="mmss"><input id="marchMin" inputmode="numeric" maxlength="3" aria-label="행군시간 분 March minutes"><span class="colon">:</span><input id="marchSec" inputmode="numeric" maxlength="2" aria-label="행군시간 초 March seconds"></span>
-    <div class="steps four" aria-label="행군시간 조정 March time fine tune">
-      <button type="button" data-march="-10">−10</button>
-      <button type="button" data-march="-1">−1</button>
-      <button type="button" data-march="1">+1</button>
-      <button type="button" data-march="10">+10</button>
+  <!-- operator only: corrections for the selected rally -->
+  <section class="panel op-card" hidden aria-labelledby="editTitle">
+    <div class="edit-sec">
+      <div class="edit-head"><span class="lbl card-title" id="editTitle">R1 · Rally time left</span><span class="val num" id="editLeft">--:--</span></div>
+      <div class="steps" aria-label="Rally time left correction">
+        <button type="button" data-wait="-10000">−10</button>
+        <button type="button" data-wait="-1000">−1</button>
+        <button type="button" data-wait="-100">−0.1</button>
+        <button type="button" data-wait="100">+0.1</button>
+        <button type="button" data-wait="1000">+1</button>
+        <button type="button" data-wait="10000">+10</button>
+      </div>
     </div>
-  </section>
-
-  <!-- operator only: the starting value used when Start is pressed (the enemy rally normally begins at 5:00) -->
-  <section class="panel op-card" hidden aria-labelledby="setTitle">
-    <span class="lbl card-title" id="setTitle">Enemy Rally time set</span>
-    <span class="mmss"><input id="waitMin" inputmode="numeric" maxlength="3" aria-label="Rally time set minutes"><span class="colon">:</span><input id="waitSec" inputmode="numeric" maxlength="2" aria-label="Rally time set seconds"></span>
-    <div class="steps four" aria-label="Rally time set">
-      <button type="button" data-set="-10">−10</button>
-      <button type="button" data-set="-1">−1</button>
-      <button type="button" data-set="1">+1</button>
-      <button type="button" data-set="10">+10</button>
+    <div class="edit-sec">
+      <div class="edit-head"><span class="lbl card-title" id="marchTitle">Leader march time</span>
+        <span class="mmss"><input id="marchMin" inputmode="numeric" maxlength="3" aria-label="March minutes"><span class="colon">:</span><input id="marchSec" inputmode="numeric" maxlength="2" aria-label="March seconds"></span></div>
+      <div class="steps four" aria-label="March time">
+        <button type="button" data-march="-10">−10</button>
+        <button type="button" data-march="-1">−1</button>
+        <button type="button" data-march="1">+1</button>
+        <button type="button" data-march="10">+10</button>
+      </div>
+    </div>
+    <div class="edit-sec">
+      <div class="edit-head"><span class="lbl card-title" id="setTitle">Rally time set</span>
+        <span class="mmss"><input id="waitMin" inputmode="numeric" maxlength="3" aria-label="Rally time set minutes"><span class="colon">:</span><input id="waitSec" inputmode="numeric" maxlength="2" aria-label="Rally time set seconds"></span></div>
+      <div class="steps four" aria-label="Rally time set">
+        <button type="button" data-set="-10">−10</button>
+        <button type="button" data-set="-1">−1</button>
+        <button type="button" data-set="1">+1</button>
+        <button type="button" data-set="10">+10</button>
+      </div>
     </div>
   </section>
 
@@ -257,56 +283,29 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const bi=(ko,en)=>`${esc(en)}`;
 const LIVE=/^https?:$/.test(location.protocol);
 const ROOM=(()=>{const r=new URLSearchParams(location.search).get('room')||'';return /^[A-Za-z0-9_-]{1,40}$/.test(r)?r:'main';})();
 
-// Shared room document. Keys and meaning match the previous screen (/legacy), so both can be open in one room.
-//  waitMin/waitSec/waitFineMs: enemy rally time left when read, enemyMin/enemySec: rally leader march time,
-//  wosOffsetMs: game clock minus server UTC, def: {pressedUtc, opponentWait, enemyArrival} in game UTC ms.
-const S={waitMin:'05',waitSec:'00',waitFineMs:0,enemyMin:'00',enemySec:'40',wosOffsetMs:0,def:null,alert:null};
-// alert: {at: game UTC ms, id} — an operator pressed Switching; every screen that gets it within 8 s shows and plays it once.
-let actx=null,emgBuf=null,lastAlert=null,alertTimer=0;
-const clips={}; // set: "Timer set" (Start pressed), depart: "Rally departure!" (departure second), edit: "Timing edited." (English, 1.2x)
-function audio(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C({latencyHint:'interactive'});}return actx;}
-async function loadClip(url){const c=audio();if(!c)return null;try{const r=await fetch(url);return await c.decodeAudioData(await r.arrayBuffer());}catch(e){return null;}}
-async function loadSwitching(){emgBuf=await loadClip('/voice/switching-en.wav');clips.set=await loadClip('/voice/timer-set-en.wav');clips.edit=await loadClip('/voice/timing-edited-en.wav');clips.depart=await loadClip('/voice/rally-departure-en.wav');}
-function playClip(buf,delaySec=0){const c=audio();if(c&&buf&&c.state==='running'){const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);s.start(Math.max(c.currentTime,c.currentTime+delaySec-(c.outputLatency||0)));}}
-// At the departure second (arrival - march) every screen plays "Rally departure!" with its last syllable ("-ture", 0.89 s in) on that second.
-const RALLY_ANCHOR=0.89;let depDone=null;
-// Every screen announces what happened to the shared timer:
-//  a new start -> "Timer set"; the arrival time moved while running -> "Timing edited." (once, 1.2 s after the last change).
-// The game clock offset moves start and arrival together, so it is not an edit. Joining a room is not an event either.
-let annReady=false,annKey=null,annSig=null,editTimer=0;
-function annBaseline(){const d=S.def;annKey=d?Math.round(d.pressedUtc-S.wosOffsetMs):null;annSig=d?Math.round(d.enemyArrival-S.wosOffsetMs):null;annReady=true;}
-function announce(){
-  if(!annReady)return;
-  const d=S.def,key=d?Math.round(d.pressedUtc-S.wosOffsetMs):null,sig=d?Math.round(d.enemyArrival-S.wosOffsetMs):null;
-  if(key!==annKey){annKey=key;annSig=sig;if(key!==null){clearTimeout(editTimer);playClip(clips.set);}return;}
-  if(sig!==annSig){annSig=sig;if(d&&d.enemyArrival>gameNow()){clearTimeout(editTimer);editTimer=setTimeout(()=>playClip(clips.edit),1200);}}
-}
-// browsers only allow sound after a tap: the first tap anywhere on this page unlocks it
-for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>{const c=audio();if(c&&c.state!=='running')c.resume().catch(()=>{});},{passive:true});
-function switching(a){
-  if(!a||!a.id||a.id===lastAlert)return;lastAlert=a.id;
-  const age=gameNow()-a.at;if(!(age>-3000&&age<8000))return; // old alerts (e.g. on joining later) are ignored
-  const b=$('alertBanner');b.hidden=false;clearTimeout(alertTimer);alertTimer=setTimeout(()=>{b.hidden=true;},6000);
-  playClip(emgBuf);
-}
-let role=LIVE?null:'operator';
-let previewUser=false; // operator only, this device only: show the screen exactly as a user sees it
+/* ---------- shared room document ----------
+   r1..r4: one enemy rally each {set: rally time in s (start value), march: leader march time in s,
+           pressedUtc: game UTC ms when Start was pressed (null = idle), arrival: game UTC ms (null = idle)}
+   wosOffsetMs: game clock minus server UTC. alert: {at, id} when an operator pressed Switching. */
+const IDS=['r1','r2','r3','r4'];
+const blank=()=>({set:300,march:40,pressedUtc:null,arrival:null});
+const S={r1:blank(),r2:blank(),r3:blank(),r4:blank(),wosOffsetMs:0,alert:null};
+const ARRIVED_SHOW=10000; // an arrived rally stays on the list for 10 s as "Arrived"
+let role=LIVE?null:'operator',previewUser=false,selected='r1';
 const isOperator=()=>role==='operator';
 const canEdit=()=>isOperator()&&!previewUser;
 
 /* ---------- clock ---------- */
-let anchor=null,syncInfo=null,syncBusy=false;
+let anchor=null,syncBusy=false;
 const baseNow=()=>anchor?anchor.utc+(performance.now()-anchor.perf):Date.now();
 const gameNow=()=>baseNow()+S.wosOffsetMs;
 async function sync(){
   if(syncBusy)return;syncBusy=true;
-  const sources=[...(LIVE?[{name:'V1 server',url:'/api/time',n:5,parse:d=>Number(d.utc)}]:[]),
-    {name:'TimeAPI',url:'https://timeapi.io/api/Time/current/zone?timeZone=UTC',n:1,parse:d=>{const s=String(d.dateTime||'');return Date.parse(/(Z|[+\-]\d\d:\d\d)$/.test(s)?s:s+'Z');}}];
+  const sources=[...(LIVE?[{url:'/api/time',n:5,parse:d=>Number(d.utc)}]:[]),
+    {url:'https://timeapi.io/api/Time/current/zone?timeZone=UTC',n:1,parse:d=>{const s=String(d.dateTime||'');return Date.parse(/(Z|[+\-]\d\d:\d\d)$/.test(s)?s:s+'Z');}}];
   for(const src of sources){
     try{
       let best=null;
@@ -318,55 +317,44 @@ async function sync(){
         catch(e){if(!best)throw e;break;}finally{clearTimeout(to);}
       }
       if(best.rtt>4000)throw Error('slow');
-      anchor={utc:best.utc,perf:best.perf};syncInfo={name:src.name,err:Math.round(best.rtt/2),at:performance.now()};
-      syncBusy=false;return;
+      anchor={utc:best.utc,perf:best.perf};syncBusy=false;return;
     }catch(e){}
   }
-  syncInfo={failed:true,at:performance.now()};syncBusy=false;
+  syncBusy=false;
 }
 
 /* ---------- formatting ---------- */
 const pad=(n,w=2)=>String(n).padStart(w,'0');
 function hms(ms,tenths){const d=new Date(ms);const s=`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;return tenths?[s,'.'+Math.floor(d.getUTCMilliseconds()/100)]:s;}
 const KST=9*3600e3;
-const sec=(m,s)=>{m=String(m??'');s=String(s??'');if(!/^\d{0,3}$/.test(m)||!/^\d{0,2}$/.test(s)||(!m&&!s))return NaN;const a=+m||0,b=+s||0;return b<60?a*60+b:NaN;};
-const waitMs=()=>{const w=sec(S.waitMin,S.waitSec);return Number.isFinite(w)?w*1000:NaN;}; // the set value is whole seconds; late presses are corrected on the live card
-const marchMs=()=>{const m=sec(S.enemyMin,S.enemySec);return Number.isFinite(m)?m*1000:NaN;};
 const mmss=totalSec=>`${pad(Math.floor(totalSec/60))}:${pad(totalSec%60)}`;
-const signed=ms=>(ms>=0?'+':'−')+(Math.abs(ms)/1000).toFixed(1)+'s';
+const mmsst=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return `${mmss(s)}<span class="t">.${Math.floor(ms%1000/100)}</span>`;};
+const sec=(m,s)=>{m=String(m??'');s=String(s??'');if(!/^\d{0,3}$/.test(m)||!/^\d{0,2}$/.test(s)||(!m&&!s))return NaN;const a=+m||0,b=+s||0;return b<60?a*60+b:NaN;};
+const signed=ms=>(ms>=0?'+':'−')+(Math.abs(ms)/1000).toFixed(1);
 
-/* ---------- actions (operator) ---------- */
+/* ---------- rallies ---------- */
+const running=(r,now)=>r.arrival!=null&&r.arrival>now;
+const shown=(r,now)=>r.arrival!=null&&r.arrival>now-ARRIVED_SHOW;
+// every rally still on screen, in arrival order (ties keep R1 before R2)
+function ordered(now){return IDS.filter(id=>shown(S[id],now)).sort((a,b)=>S[a].arrival-S[b].arrival||IDS.indexOf(a)-IDS.indexOf(b));}
+function nextUp(now){return IDS.filter(id=>running(S[id],now)).sort((a,b)=>S[a].arrival-S[b].arrival||IDS.indexOf(a)-IDS.indexOf(b))[0]||null;}
+
+/* ---------- operator actions ---------- */
 let msgTimer=0;
-function say(ko,en,warn){const m=$('msg');m.textContent=en;m.className='msg'+(warn?' warn':'');clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.textContent='';},6000);}
-// While the timer runs, "Enemy Rally time left" counts down live: it is departure (arrival - march) minus now.
-const runningDef=()=>S.def&&S.def.enemyArrival>gameNow()?S.def:null;
-function liveWait(){const d=runningDef(),m=marchMs();return d&&Number.isFinite(m)?Math.max(0,d.enemyArrival-m-gameNow()):null;}
-function setWait(totalMs){
-  const before=waitMs();
-  const after=Math.max(0,Math.min(999*60000+59900,Math.round(totalMs/100)*100)),s=Math.floor(after/1000);
-  S.waitMin=pad(Math.floor(s/60));S.waitSec=pad(s%60);S.waitFineMs=after-s*1000;
-  push('waitMin','waitSec','waitFineMs');
-}
-function setMarch(m,s){
-  const before=marchMs();S.enemyMin=m;S.enemySec=s;const after=marchMs();
-  if(S.def&&Number.isFinite(before)&&Number.isFinite(after))S.def.enemyArrival+=after-before;
-  push('enemyMin','enemySec','def');
-}
+function say(text,warn){const m=$('msg');m.textContent=text;m.className='msg'+(warn?' warn':'');clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.textContent='';},6000);}
+function startRally(id){const r=S[id],n=gameNow();r.pressedUtc=n;r.arrival=n+(r.set+r.march)*1000;selected=id;push(id);say(`${id.toUpperCase()} started`);}
+function stopRally(id){const r=S[id];r.pressedUtc=null;r.arrival=null;push(id);say(`${id.toUpperCase()} stopped`);}
+function rallyLeft(r,now){return Math.max(0,r.arrival-r.march*1000-now);} // live rally time until departure
+function nudge(id,deltaMs){const r=S[id],now=gameNow();if(!running(r,now))return;const live=rallyLeft(r,now),next=Math.max(0,live+deltaMs);r.arrival+=next-live;push(id);}
+function setMarch(id,s){const r=S[id];s=Math.max(0,Math.min(5999,s));if(running(r,gameNow()))r.arrival+=(s-r.march)*1000;r.march=s;push(id);}
+function setStart(id,s){S[id].set=Math.max(0,Math.min(5999,s));push(id);} // the start value never moves a running rally
 function setOffset(next){
   const after=Math.max(-5000,Math.min(5000,Math.round(next/100)*100)),delta=after-S.wosOffsetMs;if(!delta)return;
   S.wosOffsetMs=after;
-  // The countdown keeps its length; only the clock and the labels move to the corrected game time.
-  if(S.def){S.def.pressedUtc+=delta;S.def.enemyArrival+=delta;}
-  push('wosOffsetMs','def');
+  // countdowns keep their length; only the clock and the labels move to the corrected game time
+  for(const id of IDS){const r=S[id];if(r.arrival!=null){r.arrival+=delta;r.pressedUtc+=delta;}}
+  push('wosOffsetMs',...IDS);
 }
-function start(){
-  const w=waitMs(),m=marchMs();
-  if(!Number.isFinite(w)){say('잔여시간 확인','Check rally time',true);return;}
-  if(!Number.isFinite(m)){say('행군시간 확인','Check march time',true);return;}
-  const n=gameNow();S.def={pressedUtc:n,opponentWait:Math.floor(w/1000),enemyArrival:n+w+m};
-  push('def');say('시작','Started');
-}
-function stop(){if(!S.def)return;S.def=null;push('def');say('중지','Stopped');}
 
 /* ---------- live room ---------- */
 let ws=null,ready=false,count=0,retry=1000;
@@ -378,12 +366,9 @@ function push(...keys){
 }
 function apply(d){
   if('alert' in d){S.alert=d.alert;switching(d.alert);}
-  const digits=(v,n)=>String(v??'').replace(/\D/g,'').slice(0,n);
-  for(const k of ['waitMin','enemyMin'])if(k in d)S[k]=digits(d[k],3);
-  for(const k of ['waitSec','enemySec'])if(k in d)S[k]=digits(d[k],2);
-  if(Number.isFinite(d.waitFineMs))S.waitFineMs=Math.max(0,Math.min(900,Math.round(d.waitFineMs/100)*100));
   if(Number.isFinite(d.wosOffsetMs))S.wosOffsetMs=Math.max(-5000,Math.min(5000,Math.round(d.wosOffsetMs/100)*100));
-  if('def' in d){const x=d.def;S.def=x&&Number.isFinite(x.pressedUtc)&&Number.isFinite(x.enemyArrival)?{pressedUtc:x.pressedUtc,opponentWait:Number(x.opponentWait)||0,enemyArrival:x.enemyArrival}:null;}
+  for(const id of IDS)if(id in d){const x=d[id]||{},n=v=>Number.isFinite(v)?v:null,int=(v,def)=>Number.isFinite(v)?Math.max(0,Math.min(5999,Math.round(v))):def;
+    S[id]={set:int(x.set,300),march:int(x.march,40),pressedUtc:n(x.pressedUtc),arrival:n(x.arrival)};}
   render();
 }
 function connect(){
@@ -393,18 +378,79 @@ function connect(){
     if(sock!==ws||e.data==='pong')return;let m;try{m=JSON.parse(e.data);}catch(x){return;}
     if(m.t==='init'){role=m.r==='operator'?'operator':'participant';ready=true;retry=1000;count=m.n||1;
       annReady=false; // the room state on joining (or rejoining) is the baseline, not an announcement
-      if(m.d&&Object.keys(m.d).length)apply(m.d);else if(isOperator())push('waitMin','waitSec','waitFineMs','enemyMin','enemySec','wosOffsetMs','def');
+      if(m.d&&IDS.some(id=>id in m.d))apply(m.d);else{if(m.d)apply(m.d);if(isOperator())push('wosOffsetMs',...IDS);}
       annBaseline();render();}
     else if(m.t==='patch'&&m.d)apply(m.d);
     else if(m.t==='count'){count=m.n||1;renderLive();}
   };
   sock.onclose=()=>{if(sock!==ws)return;ready=false;ws=null;renderLive();
-    // Refused because the 3-day login ended or a password changed: go back to the login screen.
+    // refused because the 3-day login ended or a password changed: back to the login screen
     fetch('/api/me',{cache:'no-store'}).then(r=>{if(r.status===401)location.reload();}).catch(()=>{});
     setTimeout(connect,retry);retry=Math.min(retry*2,10000);};
   sock.onerror=()=>{try{sock.close();}catch(e){}};
 }
 setInterval(()=>{if(ws&&ws.readyState===1)try{ws.send('ping');}catch(e){}},30000);
+
+/* ---------- sound ---------- */
+// English only, 1.2x. Countdown pack: clips {id: [start, dur, lastSyllable]}; the last syllable lands on the second.
+let actx=null,emgBuf=null,pack=null,lastAlert=null,alertTimer=0;
+const clips={};
+function audio(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C({latencyHint:'interactive'});}return actx;}
+async function loadClip(url){const c=audio();if(!c)return null;try{const r=await fetch(url);return await c.decodeAudioData(await r.arrayBuffer());}catch(e){return null;}}
+async function loadSounds(){
+  emgBuf=await loadClip('/voice/switching-en.wav');clips.set=await loadClip('/voice/timer-set-en.wav');
+  clips.edit=await loadClip('/voice/timing-edited-en.wav');clips.depart=await loadClip('/voice/rally-departure-en.wav');
+  try{const j=await (await fetch('/voice/defense-en.json')).json();const buf=await loadClip('/voice/defense-en.wav');if(buf)pack={clips:j.clips,buf};}catch(e){}
+}
+const lat=()=>{const c=audio();return c?(c.outputLatency||0):0;};
+// delaySec: from now until the clip should start
+function playClip(buf,delaySec=0,offset=0,dur){const c=audio();if(!c||!buf||c.state!=='running')return;const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);
+  const when=Math.max(c.currentTime,c.currentTime+delaySec-lat());dur==null?s.start(when,offset):s.start(when,offset,dur);}
+function chime(delaySec){const c=audio();if(!c||c.state!=='running')return;const t=Math.max(c.currentTime,c.currentTime+delaySec-lat());
+  for(const [f,d,v] of [[1319,.9,.35],[2637,.5,.15]]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05);}}
+for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>{const c=audio();if(c&&c.state!=='running')c.resume().catch(()=>{});},{passive:true});
+function switching(a){
+  if(!a||!a.id||a.id===lastAlert)return;lastAlert=a.id;
+  const age=gameNow()-a.at;if(!(age>-3000&&age<8000))return; // old alerts (e.g. on joining later) are ignored
+  const b=$('alertBanner');b.hidden=false;clearTimeout(alertTimer);alertTimer=setTimeout(()=>{b.hidden=true;},6000);
+  playClip(emgBuf);
+}
+// What the countdown says n seconds before an arrival: minute marks, 59-30, 10-1 (29-11 quiet), a chime at 0.
+const sayAt=n=>n===0?'chime':n>=1&&n<=10?'n'+n:n>=30&&n<=59?'n'+n:n===60?'m1':(n%60===0&&n>=120&&n<=300)?'m'+n/60:null;
+const done=new Set();
+function scheduleVoice(now){
+  if(done.size>800)done.clear();
+  const live=IDS.filter(id=>running(S[id],now)).map(id=>({id,arr:S[id].arrival,dep:S[id].arrival-S[id].march*1000,pressed:S[id].pressedUtc})).sort((a,b)=>a.arr-b.arr);
+  live.forEach((r,i)=>{
+    // countdown: a second belongs to the rally that arrives next at that moment, so after one lands the count continues for the next
+    const left=r.arr-now;
+    for(let n=Math.max(0,Math.floor(left/1000)-2);n<=Math.ceil(left/1000)+1;n++){
+      const what=sayAt(n);if(!what)continue;
+      const t=r.arr-n*1000;if(live.some(o=>o!==r&&o.arr>t&&o.arr<r.arr))continue; // another rally lands first: its count wins
+      if(n>0&&live.some(o=>o!==r&&Math.abs(o.arr-t)<400))continue; // that second is another rally's chime: skip the number
+      const c=what==='chime'?null:pack&&pack.clips[what];if(what!=='chime'&&!c)continue;
+      const startAt=t-(c?c[2]*1000:0),key=`c|${Math.round(r.arr-S.wosOffsetMs)}|${n}`;
+      if(done.has(key))continue;const lead=startAt-now;if(lead>600||lead<-150)continue;done.add(key);
+      if(what==='chime'){if(!live.some(o=>o!==r&&Math.abs(o.arr-r.arr)<400&&o.arr<r.arr))chime(lead/1000);}
+      else playClip(pack.buf,Math.max(0,lead)/1000,c[0],c[1]);
+    }
+    // departure: the first rally always; a later one only when it arrives 5 s or more after the one before it
+    const prev=i>0?live[i-1].arr:null,anchorD=0.89;
+    if(i===0||r.arr-prev>=5000){const key=`d|${Math.round(r.dep-S.wosOffsetMs)}`,lead=r.dep-now-anchorD*1000;
+      if(!done.has(key)&&lead<=600&&lead>=-150){done.add(key);if(r.dep-r.pressed>1500)playClip(clips.depart,Math.max(0,lead)/1000);}}
+  });
+}
+// "Timer set" when a rally is started; "Timing edited." 1.2 s after an arrival moved. Clock offset moves are not edits.
+let annReady=false,ann={},setTimer=0,editTimer=0;
+const annSig=id=>{const r=S[id];return r.arrival==null?null:[Math.round(r.pressedUtc-S.wosOffsetMs),Math.round(r.arrival-S.wosOffsetMs)];};
+function annBaseline(){for(const id of IDS)ann[id]=annSig(id);annReady=true;}
+function announce(){
+  if(!annReady)return;let started=false,edited=false;const now=gameNow();
+  for(const id of IDS){const a=annSig(id),b=ann[id];ann[id]=a;if(!a)continue;
+    if(!b||a[0]!==b[0])started=true;else if(a[1]!==b[1]&&S[id].arrival>now)edited=true;}
+  if(started){clearTimeout(setTimer);setTimer=setTimeout(()=>playClip(clips.set),150);} // several Starts in a row: one "Timer set"
+  else if(edited){clearTimeout(editTimer);editTimer=setTimeout(()=>playClip(clips.edit),1200);}
+}
 
 /* ---------- render ---------- */
 let last={};
@@ -412,92 +458,100 @@ const setHTML=(id,html)=>{if(last[id]!==html){last[id]=html;$(id).innerHTML=html
 function renderLive(){
   $('liveDot').classList.toggle('on',ready||!LIVE);
   setHTML('liveText',!LIVE?'Local':ready?`Live ${count}`:'Connecting…');
-  $('livePill').title=!LIVE?'이 기기에서만 / This device only':ready?`실시간 ${count}명 접속 / ${count} connected`:'연결 중 / Connecting';
   $('rolePart').hidden=!role||!LIVE;
   const asUser=!isOperator()||previewUser;
   $('roleText').textContent=asUser?'User':'Operator';$('roleText').classList.toggle('op',!asUser||previewUser);$('appPill').classList.toggle('preview',previewUser);
   $('appPill').disabled=!isOperator();
   $('appPill').title=isOperator()?(previewUser?'눌러서 운영자 화면으로 / Tap for operator screen':'눌러서 사용자 화면 보기 / Tap to preview user screen'):role?'참가자(보기 전용) / User (view only)':'';
 }
-function renderInputs(){
-  const act=document.activeElement,set=(id,v)=>{const el=$(id);if(el!==act&&el.value!==v)el.value=v;el.disabled=!canEdit();};
-  set('waitMin',S.waitMin);set('waitSec',S.waitSec);set('marchMin',S.enemyMin);set('marchSec',S.enemySec);
-  $('offsetText').textContent=S.wosOffsetMs?signed(S.wosOffsetMs).slice(0,-1):'0.0';$('offsetText').classList.toggle('set',!!S.wosOffsetMs);
+function renderStatic(){
   document.querySelectorAll('.op-only').forEach(el=>el.hidden=!canEdit());
-  document.querySelectorAll('.op-card').forEach(el=>el.hidden=!canEdit()); // users (view only) do not see the operator cards at all
-  const running=!!S.def&&S.def.enemyArrival>gameNow();
-  setHTML('startBtn',running?'↻ Restart':'▶ Start');
-  $('stopBtn').disabled=!running;
+  document.querySelectorAll('.op-card').forEach(el=>el.hidden=!canEdit());
+  $('offsetText').textContent=S.wosOffsetMs?signed(S.wosOffsetMs):'0.0';$('offsetText').classList.toggle('set',!!S.wosOffsetMs);
+  const r=S[selected],act=document.activeElement,put=(id,v)=>{const el=$(id);if(el!==act&&el.value!==v)el.value=v;};
+  put('marchMin',pad(Math.floor(r.march/60)));put('marchSec',pad(r.march%60));put('waitMin',pad(Math.floor(r.set/60)));put('waitSec',pad(r.set%60));
+  $('editTitle').textContent=`${selected.toUpperCase()} · Rally time left`;$('marchTitle').textContent=`${selected.toUpperCase()} · March time`;$('setTitle').textContent=`${selected.toUpperCase()} · Rally time set`;
 }
-function render(){renderLive();renderInputs();announce();}
+function render(){renderLive();renderStatic();announce();}
+// Rows are built once and only their text changes, so a tap on Start is never lost to a re-render.
+function buildRallies(){
+  $('rallies').innerHTML=IDS.map(id=>`<div class="rrow" data-row="${id}" id="row-${id}"><span class="rid">${id.toUpperCase()}</span>`+
+    `<span class="rinfo"><span class="rmain num" id="main-${id}"></span><span class="rsub" id="sub-${id}"></span></span>`+
+    `<button type="button" class="btn primary" id="btn-${id}" data-act="start" data-id="${id}">▶ Start</button></div>`).join('');
+}
+function renderRallies(now){
+  if(!canEdit())return;
+  for(const id of IDS){const r=S[id],run=running(r,now),gone=r.arrival!=null&&!run,rl=run?rallyLeft(r,now):0;
+    setHTML(`main-${id}`,run?(rl>0?mmsst(rl):mmsst(r.arrival-now)):gone?'Arrived':mmss(r.set));
+    setHTML(`sub-${id}`,run?`${rl>0?'rally':'march'} · ETA ${hms(r.arrival)}`:`set ${mmss(r.set)} · M ${mmss(r.march)}`);
+    const b=$(`btn-${id}`),act=run?'stop':'start';
+    if(b.dataset.act!==act){b.dataset.act=act;b.className='btn '+(run?'stop':'primary');b.textContent=run?'■ Stop':'▶ Start';}
+    $(`row-${id}`).classList.toggle('sel',id===selected);}
+  const r=S[selected],run=running(r,now);
+  setHTML('editLeft',run?mmsst(rallyLeft(r,now)):'--:--');
+  document.querySelectorAll('[data-wait]').forEach(b=>{const off=!run||rallyLeft(r,now)<=0;if(b.disabled!==off)b.disabled=off;});
+}
+function renderList(now){
+  const ids=ordered(now);$('listCard').hidden=!ids.length;if(!ids.length)return;
+  const nx=nextUp(now);let html='<div class="lrow head"><span></span><span>ETA (UTC)</span><span>Left</span><span class="gap">Gap</span></div>',prev=null;
+  for(const id of ids){const r=S[id],left=r.arrival-now,arrived=left<=0,gap=prev==null?null:(r.arrival-prev)/1000;prev=r.arrival;
+    html+=`<div class="lrow${arrived?' done':''}${id===nx?' next':''}"><span class="rid">${id.toUpperCase()}</span><span class="eta num">${hms(r.arrival)}</span>`+
+      `<span class="left num">${arrived?'Arrived':mmsst(left)}</span><span class="gap num${gap!=null&&gap>=5?' wide':''}">${gap==null?'—':'+'+gap.toFixed(1)}</span></div>`;}
+  setHTML('list',html);
+}
 function frame(){
   const now=gameNow(),[cu,ct]=hms(now,true);
   setHTML('clockUtc',`${cu}<span class="t">${ct}</span>`);setHTML('clockKst',`${hms(now+KST)}<span class="t">${ct}</span>`);
-  const hero=$('hero'),d=S.def,left=d?d.enemyArrival-now:0,was=hero.dataset.state;
-  if(!d||left<=0){
-    // Not started, stopped, or already arrived: one plain "no timer" card.
-    hero.dataset.state='idle';setHTML('heroLabel',bi('타이머 없음','No timer'));
-    $('bar').style.width='0';$('flow').hidden=true;
-    setHTML('hint',canEdit()?bi('시간 입력 후 시작','Set times, then Start')
-      :bi('운영자 시작 대기','Waiting for operator'));
-    $('hint').hidden=false;
-    if(was!=='idle'){renderInputs();$('leftCard').hidden=true;} // run out or stopped: "Start" again, no live rally count
+  const hero=$('hero'),nx=nextUp(now),r=nx?S[nx]:null,was=hero.dataset.state;
+  if(!r){
+    hero.dataset.state='idle';setHTML('heroLabel','No timer');$('bar').style.width='0';$('flow').hidden=true;
+    setHTML('hint',canEdit()?'Start a rally when it opens':'Waiting for operator');$('hint').hidden=false;
   }else{
-    const total=Math.max(1,d.enemyArrival-d.pressedUtc),march=marchMs();
-    {
-      const s=Math.floor(left/1000),t=Math.floor(left%1000/100);
-      hero.dataset.state=left>60000?'calm':left>30000?'focus':'late';
-      setHTML('heroLabel',bi('상대 집결대장 솔라 도착까지','Enemy leader reaches SFC in'));
-      setHTML('remain',`${mmss(s)}<span class="t">.${t}</span>`);
-      $('bar').style.width=(100*Math.min(1,left/total)).toFixed(2)+'%';
-    }
-    if(was==='idle')renderInputs();
-    $('leftCard').hidden=!Number.isFinite(march);
-    if(Number.isFinite(march)){const rem=Math.max(0,d.enemyArrival-march-now),rs=Math.floor(rem/1000);
-      setHTML('leftTime',`${mmss(rs)}<span class="t">.${Math.floor(rem%1000/100)}</span>`);}
-    if(Number.isFinite(march)){const dep=d.enemyArrival-march,key=Math.round(dep-S.wosOffsetMs),lead=dep-now;
-      if(depDone!==key){
-        if(lead<=RALLY_ANCHOR*1000+400&&lead>-300){depDone=key;if(dep-d.pressedUtc>1500)playClip(clips.depart,lead/1000-RALLY_ANCHOR);} // skip when Start itself was at departure
-        else if(lead<=-300)depDone=key; // joined after departure: nothing to say
-      }}
-    $('arriveUtc').textContent=hms(d.enemyArrival);$('arriveKst').textContent=hms(d.enemyArrival+KST);
-    $('flow').hidden=!Number.isFinite(march);$('hint').hidden=true;
-    if(Number.isFinite(march)){$('flowRally').textContent=hms(d.enemyArrival-march);$('flowMarch').textContent=mmss(Math.round(march/1000));$('flowArrive').textContent=hms(d.enemyArrival);}
+    const left=r.arrival-now,total=Math.max(1,r.arrival-r.pressedUtc);
+    hero.dataset.state=left>60000?'calm':left>30000?'focus':'late';
+    setHTML('heroLabel',`Next · ${nx.toUpperCase()} reaches SFC in`);
+    setHTML('remain',mmsst(left));
+    $('bar').style.width=(100*Math.min(1,left/total)).toFixed(2)+'%';
+    $('flow').hidden=false;$('hint').hidden=true;
+    $('flowRally').textContent=hms(r.arrival-r.march*1000);$('flowMarch').textContent=mmss(r.march);$('flowArrive').textContent=hms(r.arrival);
   }
+  if(was!==hero.dataset.state)renderStatic();
+  renderRallies(now);renderList(now);scheduleVoice(now);
   requestAnimationFrame(frame);
 }
 
 /* ---------- wiring ---------- */
+$('rallies').addEventListener('click',e=>{
+  if(!canEdit())return;const b=e.target.closest('[data-act]'),row=e.target.closest('[data-row]');
+  if(b){b.dataset.act==='stop'?stopRally(b.dataset.id):startRally(b.dataset.id);return;}
+  if(row){selected=row.dataset.row;render();}
+});
 const clean=(el,n)=>{const v=el.value.replace(/\D/g,'').slice(0,n);if(v!==el.value)el.value=v;};
 for(const [id,n] of [['waitMin',3],['waitSec',2],['marchMin',3],['marchSec',2]])$(id).addEventListener('input',e=>clean(e.target,n));
-const commitWait=()=>{if(!canEdit())return;const s=sec($('waitMin').value,$('waitSec').value);if(!Number.isFinite(s)){say('초는 00~59','Seconds 00–59',true);render();return;}
-  setWait(s*1000);};
-const commitMarch=()=>{if(!canEdit())return;const m=$('marchMin').value,s=$('marchSec').value;if(!Number.isFinite(sec(m,s))){say('초는 00~59','Seconds 00–59',true);render();return;}setMarch(pad(+m||0),pad(+s||0));};
-for(const id of ['waitMin','waitSec'])$(id).addEventListener('change',commitWait);
-for(const id of ['marchMin','marchSec'])$(id).addEventListener('change',commitMarch);
+const commit=(minId,secId,fn)=>()=>{if(!canEdit())return;const s=sec($(minId).value,$(secId).value);if(!Number.isFinite(s)){say('Seconds 00–59',true);render();return;}fn(selected,s);};
+$('waitMin').addEventListener('change',commit('waitMin','waitSec',setStart));$('waitSec').addEventListener('change',commit('waitMin','waitSec',setStart));
+$('marchMin').addEventListener('change',commit('marchMin','marchSec',setMarch));$('marchSec').addEventListener('change',commit('marchMin','marchSec',setMarch));
 for(const id of ['waitMin','waitSec','marchMin','marchSec'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
-document.querySelectorAll('[data-wait]').forEach(b=>b.addEventListener('click',()=>{if(!canEdit())return;
-  const live=liveWait();if(live===null)return;const next=Math.max(0,live+Number(b.dataset.wait));S.def.enemyArrival+=next-live;push('def');}));
-document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{if(!canEdit())return;const w=sec(S.waitMin,S.waitSec);if(!Number.isFinite(w)){say('','Check rally time set',true);return;}setWait(Math.max(0,w+Number(b.dataset.set))*1000);}));
-document.querySelectorAll('[data-march]').forEach(b=>b.addEventListener('click',()=>{if(!canEdit())return;const m=marchMs();if(!Number.isFinite(m)){say('행군시간 확인','Check march time',true);return;}const s=Math.max(0,Math.min(999*60+59,Math.round(m/1000)+Number(b.dataset.march)));setMarch(pad(Math.floor(s/60)),pad(s%60));}));
+document.querySelectorAll('[data-wait]').forEach(b=>b.addEventListener('click',()=>{if(canEdit())nudge(selected,Number(b.dataset.wait));}));
+document.querySelectorAll('[data-march]').forEach(b=>b.addEventListener('click',()=>{if(canEdit())setMarch(selected,S[selected].march+Number(b.dataset.march));}));
+document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{if(canEdit())setStart(selected,S[selected].set+Number(b.dataset.set));}));
 document.querySelectorAll('[data-offset]').forEach(b=>b.addEventListener('click',()=>{if(!canEdit())return;const v=Number(b.dataset.offset);setOffset(v===0?0:S.wosOffsetMs+v);}));
 $('appPill').addEventListener('click',()=>{if(!isOperator())return;previewUser=!previewUser;render();});
-$('startBtn').addEventListener('click',()=>{if(canEdit())start();});
 $('emgBtn').addEventListener('click',()=>{if(!canEdit())return;const b=$('emgBtn');b.disabled=true;setTimeout(()=>{b.disabled=false;},3000);
-  S.alert={at:gameNow(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};push('alert');switching(S.alert);say('','Switching sent');});
-$('stopBtn').addEventListener('click',()=>{if(canEdit())stop();});
+  S.alert={at:gameNow(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};push('alert');switching(S.alert);say('Switching sent');});
 let folded=true;try{folded=localStorage.getItem('v1-fold')!=='0';}catch(e){}
 function applyFold(){$('syncWrap').classList.toggle('open',!folded);$('syncWrap').inert=folded;$('foldBtn').setAttribute('aria-expanded',String(!folded));$('foldBtn').title=folded?'조작 버튼 펼치기 / Show controls':'조작 버튼 접기 / Hide controls';}
 $('foldBtn').addEventListener('click',()=>{folded=!folded;try{localStorage.setItem('v1-fold',folded?'1':'0');}catch(e){}applyFold();});
 applyFold();
-// Sync shows "…" while it asks the server, then goes back to "Sync".
+// Sync shows "…" while it asks the server, then goes back to "Sync"
 $('syncBtn').addEventListener('click',async()=>{const b=$('syncBtn');if(b.disabled)return;b.disabled=true;b.textContent='…';try{await sync();}finally{b.textContent='Sync';b.disabled=false;}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sync();if(LIVE&&!ws)connect();}});
 $('roomName').textContent=ROOM==='main'?'':' · '+ROOM;
 
 if(!LIVE)annBaseline();
-render();sync();setInterval(sync,60000);connect();requestAnimationFrame(frame);loadSwitching();
+buildRallies();render();sync();setInterval(sync,60000);connect();requestAnimationFrame(frame);loadSounds();
 })();
 </script>
 </body>
+
 </html>

@@ -1,6 +1,9 @@
 # V1 Timer
 
-WOS SvS 수성 타이머입니다. 상대 집결대장이 솔라(SFC)에 도착하기까지 남은 시간을 모든 접속자에게 실시간으로 똑같이 보여 줍니다. 화면 문구는 한글과 영문을 나란히 씁니다.
+WOS SvS 수성 타이머입니다. 거의 동시에 들어오는 상대 집결 최대 4개(R1~R4)가 솔라(SFC)에 도착하는 순서, 남은 시간, 앞 집결과의 틈(gap)을 모든 접속자에게 실시간으로 똑같이 보여 줍니다. 수비 병력은 이 카운트를 듣고 자기 행군시간에 맞춰 출발합니다.
+
+- 운영자(1~2명): 상대 집결이 열리면 R1~R4 줄의 Start를 누르고, 늦게 누른 만큼 남은 집결시간을 ±10/±1/±0.1초로 보정합니다. 집결마다 행군시간과 시작값(기본 5:00)을 따로 둡니다.
+- 음성(영어, 1.2배속): 가장 먼저 도착하는 집결 기준으로 59~30, 10~1을 읽고 도착마다 띵. "Rally departure!"는 첫 집결과, 앞 집결과 도착 틈이 5초 이상인 집결에만. 그 밖에 "Timer set", "Timing edited.", "Switching! Switching!".
 
 ## 접속과 권한
 
@@ -23,11 +26,13 @@ pnpm exec wrangler secret put SESSION_SECRET   # 쿠키 서명용 무작위 값
 
 | 경로 | 내용 |
 |---|---|
-| `public/index.html` | V1 Timer 화면 (Now · 남은 시간 · 상대 집결 설정) |
+| `public/index.html` | V1 Timer 화면 (Now · Enemy Rallies R1~R4 · 다음 도착 · Arrivals 목록 · 보정) |
 | `public/legacy.html` | 이전 화면 (`/legacy`) |
 | `public/fonts/` | D2Coding 웹폰트 (화면에 쓰는 글자만 남긴 것, SIL OFL) |
 | `public/voice/defense.*` | 이전 화면용 한글 안내 음성 |
-| `public/voice/defense-ko.*`, `defense-en.*` | 새 안내 음성 (한글·영문, 1.2배속, 마지막 음절이 정각) — 화면 연결 전 |
+| `public/voice/defense-en.*` | 영문 카운트 음성 묶음 (1.2배속, 마지막 음절이 정각) |
+| `public/voice/*-en.wav` | Timer set · Timing edited · Rally departure · Switching 안내 |
+| `public/voice/defense-ko.*` | 한글 카운트 음성 묶음 (현재 화면에서는 쓰지 않음) |
 | `voice-src/`, `voice-src-en/` | 안내 음성 원본 녹음과 문구별로 자른 음성 (Gemini TTS, Callirrhoe) |
 | `src/worker.js` | Cloudflare Worker: 로그인, 서버 시각(`/api/time`), 실시간 동기화(`/api/ws`) |
 | `wrangler.jsonc` | Cloudflare 배포 설정 |
