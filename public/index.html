@@ -206,6 +206,21 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 .lrow.next .left,.lrow.next .rid{color:var(--accent)}
 .lrow.done{opacity:.45}
 .lrow .eta{color:var(--muted)}
+
+/* ---- operator on a PC (Full HD): six rally cards in two columns on the left, the shared view on the right ---- */
+@media (min-width:1100px){
+  body.op main{max-width:1840px;grid-template-columns:minmax(0,1.75fr) minmax(380px,1fr);grid-template-areas:"cards now" "cards hero" "cards list" "ctl set";align-items:start;column-gap:16px}
+  body.op .now{grid-area:now}
+  body.op #rallyCards{grid-area:cards;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  body.op .control{grid-area:ctl}
+  body.op #hero{grid-area:hero}
+  body.op #listCard{grid-area:list}
+  body.op #setCard{grid-area:set}
+  body.op .remain{height:150px;font-size:110px}
+  body.op .hero[data-state="focus"] .remain{font-size:140px}
+  body.op .clock{font-size:40px}
+  body.op .now-row h2{line-height:44px}
+}
 </style>
 </head>
 <body>
@@ -264,7 +279,7 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
   </section>
 
   <!-- operator only: the rally time every Start begins from (the enemy rally normally opens at 5:00) -->
-  <section class="panel op-card" hidden aria-labelledby="setTitle">
+  <section class="panel op-card" id="setCard" hidden aria-labelledby="setTitle">
     <div class="edit-head"><span class="lbl card-title" id="setTitle">Rally time set (all)</span>
       <span class="mmss"><input id="waitMin" inputmode="numeric" maxlength="3" aria-label="Rally time set minutes"><span class="colon">:</span><input id="waitSec" inputmode="numeric" maxlength="2" aria-label="Rally time set seconds"></span></div>
     <div class="steps four" aria-label="Rally time set">
@@ -291,11 +306,11 @@ const ROOM=(()=>{const r=new URLSearchParams(location.search).get('room')||'';re
    r1..r4: one enemy rally each {set: rally time in s (start value), march: leader march time in s,
            pressedUtc: game UTC ms when Start was pressed (null = idle), arrival: game UTC ms (null = idle)}
    wosOffsetMs: game clock minus server UTC. alert: {at, id} when an operator pressed Switching. */
-const IDS=['r1','r2','r3','r4'];
+const IDS=['r1','r2','r3','r4','r5','r6'];
 const blank=()=>({name:'',set:300,march:40,pressedUtc:null,arrival:null});
 const label=id=>S[id].name||id.toUpperCase(); // the enemy rally leader's name, or R1..R4
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={r1:blank(),r2:blank(),r3:blank(),r4:blank(),wosOffsetMs:0,alert:null};
+const S={r1:blank(),r2:blank(),r3:blank(),r4:blank(),r5:blank(),r6:blank(),wosOffsetMs:0,alert:null};
 const ARRIVED_SHOW=10000; // an arrived rally stays on the list for 10 s as "Arrived"
 let role=LIVE?null:'operator',previewUser=false;
 const isOperator=()=>role==='operator';
@@ -479,6 +494,7 @@ function renderLive(){
 function renderStatic(){
   document.querySelectorAll('.op-only').forEach(el=>el.hidden=!canEdit());
   document.querySelectorAll('.op-card').forEach(el=>el.hidden=!canEdit());
+  document.body.classList.toggle('op',canEdit()); // wide screens lay the operator page out in columns
   $('offsetText').textContent=S.wosOffsetMs?signed(S.wosOffsetMs):'0.0';$('offsetText').classList.toggle('set',!!S.wosOffsetMs);
   const act=document.activeElement,put=(el,v)=>{if(el&&el!==act&&el.value!==v)el.value=v;};
   put($('waitMin'),pad(Math.floor(S.r1.set/60)));put($('waitSec'),pad(S.r1.set%60));
