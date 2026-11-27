@@ -32,7 +32,6 @@ async function same(a, b, secret) {
 // HMAC, never in plain text) in a Durable Object named "@config", which no room name can reach. When it is set,
 // it replaces the PARTICIPANT_PASSWORD secret; the secret stays as the starting value.
 const CONFIG = "@config";
-const PP_DEFAULT = "1234"; // what Reset sets the participant password to
 let ppCache = null, ppAt = 0;
 async function participantCfg(env, fresh) {
   if (!fresh && Date.now() - ppAt < 5000) return ppCache;
@@ -63,27 +62,25 @@ async function roleOf(request, env) {
   return (await same(sig, await sign(env, role, exp), env.SESSION_SECRET)) ? role : null;
 }
 
-// GET: when the participant password was last changed. POST {password, room} or {reset:true, room}: set a new one
-// (operator only; reset = back to the default "1234"),
+// GET: when the participant password was last changed. POST {password, room}: set a new one (operator only),
 // then close every participant connection in that room so those screens go back to the login page at once.
 async function participantPassword(request, env, role) {
   if (role !== "operator") return Response.json({ ok: false, error: "Operator only" }, { status: 403 });
   const cfg = env.ROOM.get(env.ROOM.idFromName(CONFIG));
-  if (request.method === "GET") { const c = await participantCfg(env, true); return Response.json({ ok: true, changedAt: c ? c.at : null, isDefault: !!(c && c.reset) }, { headers: { "Cache-Control": "no-store" } }); }
+  if (request.method === "GET") { const c = await participantCfg(env, true); return Response.json({ ok: true, changedAt: c ? c.at : null }, { headers: { "Cache-Control": "no-store" } }); }
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   let body = {};
   try { body = await request.json(); } catch {}
-  const reset = body.reset === true;
-  const password = reset ? PP_DEFAULT : String(body.password ?? "");
+  const password = String(body.password ?? "");
   if (password.length < 4 || password.length > 64) return Response.json({ ok: false, error: "4–64 characters" }, { status: 400 });
   if (password === env.OPERATOR_PASSWORD) return Response.json({ ok: false, error: "Must differ from the operator password" }, { status: 400 });
   const salt = b64url(crypto.getRandomValues(new Uint8Array(12)));
-  const value = { hash: await ppHash(env, salt, password), salt, ver: Date.now(), at: Date.now(), reset };
+  const value = { hash: await ppHash(env, salt, password), salt, ver: Date.now(), at: Date.now() };
   await cfg.fetch("https://internal/__cfg/set", { method: "POST", body: JSON.stringify(value) });
   ppCache = value; ppAt = Date.now();
   const rooms = new Set(["main", /^[A-Za-z0-9_-]{1,40}$/.test(String(body.room || "")) ? String(body.room) : "main"]);
   await Promise.all([...rooms].map(n => env.ROOM.get(env.ROOM.idFromName(n)).fetch("https://internal/__kick", { method: "POST" })));
-  return Response.json({ ok: true, changedAt: value.at, isDefault: reset }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ ok: true, changedAt: value.at }, { headers: { "Cache-Control": "no-store" } });
 }
 
 async function login(request, env) {

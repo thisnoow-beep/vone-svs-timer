@@ -260,7 +260,7 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 
 /* participant password card */
 #ppCard{order:7}
-.pp-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.pp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .pp-row .btn{min-height:44px;padding:6px 14px}
 .pp-row .btn.confirm{background:var(--text);color:var(--bg)}
 .pp-when{font-size:12.5px;color:var(--muted)}
@@ -343,7 +343,6 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
     <form class="pp-row" id="ppForm" autocomplete="off">
       <input id="ppInput" class="rname" type="text" minlength="4" maxlength="64" placeholder="New password (4+ chars)" aria-label="New participant password" autocomplete="off" spellcheck="false">
       <button type="submit" class="btn primary" id="ppBtn">Change</button>
-      <button type="button" class="btn" id="ppReset" title="참가자 비밀번호를 1234로 / Reset the participant password to 1234">Reset</button>
     </form>
     <div class="msg" id="ppMsg" role="status"></div>
   </section>
@@ -661,27 +660,26 @@ $('soundBtn').addEventListener('click',()=>{const c=audio();
 setInterval(renderSound,1000); // the browser may allow sound a moment after a tap
 // Participant password (operator only). First press arms the change, the second sends it; then every participant
 // in this room is signed out and sees the login screen.
-// Change = the typed password; Reset = back to the default 1234. Each is pressed twice (arm, then confirm).
+// Change = the typed password, pressed twice (arm, then confirm).
 let ppArmed={what:null,at:0};
 const ppSay=(t,warn)=>{const m=$('ppMsg');m.textContent=t;m.className='msg'+(warn?' warn':'');};
-const ppWhenText=j=>j.isDefault?`1234 (reset ${hms(j.changedAt)} UTC)`:j.changedAt?`changed ${hms(j.changedAt)} UTC`:'default';
+const ppWhenText=j=>j.changedAt?`changed ${hms(j.changedAt)} UTC`:'default';
 async function ppLoad(){if(!LIVE||!isOperator())return;try{const j=await (await fetch('/api/participant-password',{cache:'no-store'})).json();$('ppWhen').textContent=ppWhenText(j);}catch(e){}}
-const ppLabels={change:['ppBtn','Change'],reset:['ppReset','Reset']};
+const ppLabels={change:['ppBtn','Change']};
 function ppDisarm(){for(const [id,t] of Object.values(ppLabels)){$(id).textContent=t;$(id).classList.remove('confirm');}ppArmed={what:null,at:0};}
 async function ppSend(what){
   if(!canEdit())return;const v=$('ppInput').value;
   if(what==='change'&&v.length<4){ppSay('At least 4 characters',true);return;}
   if(ppArmed.what!==what||Date.now()-ppArmed.at>5000){ppDisarm();ppArmed={what,at:Date.now()};const [id]=ppLabels[what];$(id).textContent='Confirm';$(id).classList.add('confirm');
-    ppSay(what==='reset'?'Reset to 1234? All participants will be logged out. Press Confirm.':'All participants will be logged out. Press Confirm.',true);
+    ppSay('All participants will be logged out. Press Confirm.',true);
     setTimeout(()=>{if(ppArmed.what===what&&Date.now()-ppArmed.at>=5000)ppDisarm();},5100);return;}
-  ppDisarm();$('ppBtn').disabled=$('ppReset').disabled=true;
-  try{const r=await fetch('/api/participant-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(what==='reset'?{reset:true,room:ROOM}:{password:v,room:ROOM})});const j=await r.json().catch(()=>({}));
-    if(j.ok){$('ppInput').value='';ppSay(what==='reset'?'Reset: the participant password is now 1234.':'Changed. Participants must log in again with the new password.');$('ppWhen').textContent=ppWhenText(j);}
+  ppDisarm();$('ppBtn').disabled=true;
+  try{const r=await fetch('/api/participant-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:v,room:ROOM})});const j=await r.json().catch(()=>({}));
+    if(j.ok){$('ppInput').value='';ppSay('Changed. Participants must log in again with the new password.');$('ppWhen').textContent=ppWhenText(j);}
     else ppSay(j.error||'Not changed',true);}
   catch(x){ppSay('Offline: not changed',true);}
-  $('ppBtn').disabled=$('ppReset').disabled=false;}
+  $('ppBtn').disabled=false;}
 $('ppForm').addEventListener('submit',e=>{e.preventDefault();ppSend('change');});
-$('ppReset').addEventListener('click',()=>ppSend('reset'));
 // Any screen whose login stopped being valid (password changed, 3 days passed) goes back to the login page.
 setInterval(()=>{if(LIVE&&document.visibilityState==='visible')fetch('/api/me',{cache:'no-store'}).then(r=>{if(r.status===401)location.reload();}).catch(()=>{});},60000);
 let folded=true;try{folded=localStorage.getItem('v1-fold')!=='0';}catch(e){}
