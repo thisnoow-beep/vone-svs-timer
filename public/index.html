@@ -45,8 +45,10 @@ button{cursor:pointer}
 .stack .bi>[lang="ko"]::after{content:none}
 
 /* floating pills: app name and role bottom left, live count bottom right; clear of the iPhone home bar and rounded corners */
-.pill{position:fixed;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));z-index:10;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:var(--raised);color:var(--text);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 4px 14px rgb(0 0 0 / .5)}
-.app-pill{gap:0;left:max(14px,env(safe-area-inset-left));max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis}
+.dock{position:fixed;left:0;right:0;bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px));z-index:10;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));pointer-events:none}
+.dock>*{pointer-events:auto}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:var(--raised);color:var(--text);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 4px 14px rgb(0 0 0 / .5)}
+.app-pill{gap:0;justify-self:start;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .app-pill .sep{color:var(--muted);font-weight:400}
 .app-pill .role{color:var(--muted);font-weight:400}
 .app-pill .role.op{color:var(--accent);font-weight:700}
@@ -55,7 +57,18 @@ button.pill:disabled{cursor:default}
 button.pill:not(:disabled):active{transform:translateY(1px)}
 /* operator previewing the user screen: dashed accent ring on the pill, tap again to go back */
 .app-pill.preview{outline:1.5px dashed var(--accent);outline-offset:-1.5px}
-.live-pill{right:max(14px,env(safe-area-inset-right))}
+.live-pill{justify-self:end}
+/* phones: slightly smaller pills so name, sound and live count share one line */
+@media (max-width:420px){.pill{font-size:12px;padding:7px 10px}.sound-pill{gap:5px}}
+/* sound: speaker + On (accent) / Off (muted, speaker crossed out) / Tap (on, but this phone still needs a tap to allow sound) */
+.sound-pill{border:0;font-family:inherit;cursor:pointer;gap:6px;color:var(--accent)}
+.sound-pill .spk{width:15px;height:15px;flex:none}
+.sound-pill .mute{display:none}
+.sound-pill[aria-pressed="false"]{color:var(--muted)}
+.sound-pill[aria-pressed="false"] .wave{display:none}
+.sound-pill[aria-pressed="false"] .mute{display:inline}
+.sound-pill.wait{color:var(--text)}
+.sound-pill:active{transform:translateY(1px)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .dot.on{background:var(--accent)}
 body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
@@ -316,8 +329,12 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
   </div>
 </main>
 <div class="alert-banner" id="alertBanner" role="alert" hidden>SWITCHING</div>
+<!-- bottom dock: app name and role (left), sound on/off (centre), live count (right) -->
+<div class="dock">
 <button type="button" class="pill app-pill" id="appPill" disabled>V1 Timer<span id="roomName"></span><span id="rolePart" hidden><span class="sep">&nbsp;/&nbsp;</span><span class="role" id="roleText"></span></span></button>
+<button type="button" class="pill sound-pill" id="soundBtn" aria-pressed="true" title="소리 켜기·끄기 / Sound on or off"><svg class="spk" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span id="soundText">On</span></button>
 <div class="pill live-pill" id="livePill" role="status"><span class="dot" id="liveDot"></span><span id="liveText"></span></div>
+</div>
 
 <script>
 (()=>{
@@ -388,7 +405,8 @@ function startRally(id){const r=S[id],n=gameNow();r.pressedUtc=n;r.arrival=n+(r.
 function stopRally(id){const r=S[id];r.pressedUtc=null;r.arrival=null;cancelStale(gameNow());push(id);say(`${label(id)} stopped`);}
 function setName(id,v){S[id].name=String(v).replace(/[<>]/g,'').trim().slice(0,16);push(id);}
 function rallyLeft(r,now){return Math.max(0,r.arrival-r.march*1000-now);} // live rally time until departure
-function nudge(id,deltaMs){const r=S[id],now=gameNow();if(!running(r,now))return;const live=rallyLeft(r,now),next=Math.max(0,live+deltaMs);r.arrival+=next-live;push(id);}
+// A correction moves the whole rally (departure and arrival) by exactly the step, while rallying and after departure alike.
+function nudge(id,deltaMs){const r=S[id],now=gameNow();if(!running(r,now))return;r.arrival=Math.max(now+100,r.arrival+deltaMs);push(id);}
 function setMarch(id,s){const r=S[id];s=Math.max(0,Math.min(5999,s));if(running(r,gameNow()))r.arrival+=(s-r.march)*1000;r.march=s;push(id);}
 function setStart(s){s=Math.max(0,Math.min(5999,s));for(const id of IDS)S[id].set=s;push(...IDS);} // one start value for every rally; it never moves a running rally
 function setOffset(next){
@@ -437,6 +455,8 @@ setInterval(()=>{if(ws&&ws.readyState===1)try{ws.send('ping');}catch(e){}},30000
 /* ---------- sound ---------- */
 // English only, 1.2x. Countdown pack: clips {id: [start, dur, lastSyllable]}; the last syllable lands on the second.
 let actx=null,emgBuf=null,pack=null,lastAlert=null,alertTimer=0;
+// sound on/off is this device's choice (remembered here), never shared with the room
+let soundOn=true;try{soundOn=localStorage.getItem('v1-sound')!=='0';}catch(e){}
 const clips={};
 function audio(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C({latencyHint:'interactive'});}return actx;}
 async function loadClip(url){const c=audio();if(!c)return null;try{const r=await fetch(url);return await c.decodeAudioData(await r.arrayBuffer());}catch(e){return null;}}
@@ -449,14 +469,14 @@ const lat=()=>{const c=audio();return c?(c.outputLatency||0):0;};
 // delaySec: from now until the clip should start
 // Returns the source node. A slice of the countdown pack also gets an explicit stop: some phone browsers ignore the
 // duration argument and would otherwise play on through the rest of the pack (59, 58, 57 ...).
-function playClip(buf,delaySec=0,offset=0,dur){const c=audio();if(!c||!buf||c.state!=='running')return null;const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);
+function playClip(buf,delaySec=0,offset=0,dur){const c=audio();if(!soundOn||!c||!buf||c.state!=='running')return null;const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);
   const when=Math.max(c.currentTime,c.currentTime+delaySec-lat());if(dur==null)s.start(when,offset);else{s.start(when,offset,dur);s.stop(when+dur+0.02);}return s;}
 // Sounds already queued for a rally (up to 0.6 s ahead) are cancelled the moment that rally is stopped or its time changes.
 const queued={};
 function track(id,sig,node){if(!node)return;(queued[id]=queued[id]||[]).push({sig,node});node.onended=()=>{const q=queued[id];if(q){const i=q.findIndex(x=>x.node===node);if(i>=0)q.splice(i,1);}};}
 function cancelStale(now){for(const id of IDS){const q=queued[id];if(!q||!q.length)continue;const r=S[id],sig=running(r,now)?Math.round(r.arrival-S.wosOffsetMs):null;
   for(const x of q.slice())if(x.sig!==sig){try{x.node.stop();}catch(e){}q.splice(q.indexOf(x),1);}}}
-function chime(delaySec){const c=audio();if(!c||c.state!=='running')return;const t=Math.max(c.currentTime,c.currentTime+delaySec-lat());
+function chime(delaySec){const c=audio();if(!soundOn||!c||c.state!=='running')return;const t=Math.max(c.currentTime,c.currentTime+delaySec-lat());
   for(const [f,d,v] of [[1319,.9,.35],[2637,.5,.15]]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05);}}
 for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>{const c=audio();if(c&&c.state!=='running')c.resume().catch(()=>{});},{passive:true});
 function switching(a){
@@ -509,6 +529,7 @@ const setHTML=(id,html)=>{if(last[id]!==html){last[id]=html;$(id).innerHTML=html
 function renderLive(){
   $('liveDot').classList.toggle('on',ready||!LIVE);
   setHTML('liveText',!LIVE?'Local':ready?`Live ${count}`:'Connecting…');
+  renderSound();
   $('rolePart').hidden=!role||!LIVE;
   const asUser=!isOperator()||previewUser;
   $('roleText').textContent=asUser?'User':'Operator';$('roleText').classList.toggle('op',!asUser||previewUser);$('appPill').classList.toggle('preview',previewUser);
@@ -554,7 +575,7 @@ function renderRallies(now){
     const b=$(`btn-${id}`),act=run?'stop':'start';
     if(b.dataset.act!==act){b.dataset.act=act;b.className='btn '+(run?'stop':'primary');b.textContent=run?'■ Stop':'▶ Start';}
     $(`card-${id}`).classList.toggle('on',run);
-    const off=!run||rl<=0;$(`card-${id}`).querySelectorAll('[data-wait]').forEach(x=>{if(x.disabled!==off)x.disabled=off;});}
+    const off=!run;$(`card-${id}`).querySelectorAll('[data-wait]').forEach(x=>{if(x.disabled!==off)x.disabled=off;});}
 }
 function renderList(now){
   const ids=ordered(now);$('listCard').hidden=!ids.length;if(!ids.length)return;
@@ -607,6 +628,15 @@ document.querySelectorAll('[data-offset]').forEach(b=>b.addEventListener('click'
 $('appPill').addEventListener('click',()=>{if(!isOperator())return;previewUser=!previewUser;render();});
 $('emgBtn').addEventListener('click',()=>{if(!canEdit())return;const b=$('emgBtn');b.disabled=true;setTimeout(()=>{b.disabled=false;},3000);
   S.alert={at:gameNow(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};push('alert');switching(S.alert);say('Switching sent');});
+function renderSound(){const b=$('soundBtn'),c=actx,wait=soundOn&&(!c||c.state!=='running');
+  b.setAttribute('aria-pressed',String(soundOn));b.classList.toggle('wait',wait);
+  setHTML('soundText',!soundOn?'Off':wait?'Tap':'On');
+  b.title=!soundOn?'소리 꺼짐, 누르면 켜짐 / Sound off, tap to turn on':wait?'한 번 누르면 소리가 나옵니다 / Tap once to allow sound':'소리 켜짐, 누르면 꺼짐 / Sound on, tap to turn off';}
+$('soundBtn').addEventListener('click',()=>{const c=audio();
+  if(soundOn&&c&&c.state==='running'){soundOn=false;for(const id of IDS){for(const x of (queued[id]||[]))try{x.node.stop();}catch(e){}queued[id]=[];}}
+  else{soundOn=true;if(c)c.resume().then(renderSound).catch(()=>{});}
+  try{localStorage.setItem('v1-sound',soundOn?'1':'0');}catch(e){}renderSound();});
+setInterval(renderSound,1000); // the browser may allow sound a moment after a tap
 let folded=true;try{folded=localStorage.getItem('v1-fold')!=='0';}catch(e){}
 function applyFold(){$('syncWrap').classList.toggle('open',!folded);$('syncWrap').inert=folded;$('foldBtn').setAttribute('aria-expanded',String(!folded));$('foldBtn').title=folded?'조작 버튼 펼치기 / Show controls':'조작 버튼 접기 / Hide controls';}
 $('foldBtn').addEventListener('click',()=>{folded=!folded;try{localStorage.setItem('v1-fold',folded?'1':'0');}catch(e){}applyFold();});
