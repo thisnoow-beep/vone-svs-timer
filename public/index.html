@@ -198,7 +198,7 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
       <span class="kst">KST <span class="num" id="arriveKst">--:--:--</span></span>
     </div>
     <div class="steps3 stack" id="flow" hidden>
-      <div><span class="lbl">Rally ends</span><span class="num" id="flowRally">--:--:--</span></div>
+      <div><span class="lbl">Departure</span><span class="num" id="flowRally">--:--:--</span></div>
       <div><span class="lbl">March</span><span class="num" id="flowMarch">--:--</span></div>
       <div><span class="lbl">Arrival</span><span class="num" id="flowArrive">--:--:--</span></div>
     </div>
@@ -251,15 +251,31 @@ const ROOM=(()=>{const r=new URLSearchParams(location.search).get('room')||'';re
 const S={waitMin:'05',waitSec:'00',waitFineMs:0,enemyMin:'00',enemySec:'40',wosOffsetMs:0,def:null,alert:null};
 // alert: {at: game UTC ms, id} — an operator pressed Switching; every screen that gets it within 8 s shows and plays it once.
 let actx=null,emgBuf=null,lastAlert=null,alertTimer=0;
+const clips={}; // set: "Timer set" (Start pressed), depart: "Rally departure!" (departure second), edit: "Timing edited." (English, 1.2x)
 function audio(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C({latencyHint:'interactive'});}return actx;}
-async function loadSwitching(){try{const c=audio();if(!c)return;const r=await fetch('/voice/switching-en.wav');emgBuf=await c.decodeAudioData(await r.arrayBuffer());}catch(e){}}
+async function loadClip(url){const c=audio();if(!c)return null;try{const r=await fetch(url);return await c.decodeAudioData(await r.arrayBuffer());}catch(e){return null;}}
+async function loadSwitching(){emgBuf=await loadClip('/voice/switching-en.wav');clips.set=await loadClip('/voice/timer-set-en.wav');clips.edit=await loadClip('/voice/timing-edited-en.wav');clips.depart=await loadClip('/voice/rally-departure-en.wav');}
+function playClip(buf,delaySec=0){const c=audio();if(c&&buf&&c.state==='running'){const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);s.start(Math.max(c.currentTime,c.currentTime+delaySec-(c.outputLatency||0)));}}
+// At the departure second (arrival - march) every screen plays "Rally departure!" with its last syllable ("-ture", 0.89 s in) on that second.
+const RALLY_ANCHOR=0.89;let depDone=null;
+// Every screen announces what happened to the shared timer:
+//  a new start -> "Timer set"; the arrival time moved while running -> "Timing edited." (once, 1.2 s after the last change).
+// The game clock offset moves start and arrival together, so it is not an edit. Joining a room is not an event either.
+let annReady=false,annKey=null,annSig=null,editTimer=0;
+function annBaseline(){const d=S.def;annKey=d?Math.round(d.pressedUtc-S.wosOffsetMs):null;annSig=d?Math.round(d.enemyArrival-S.wosOffsetMs):null;annReady=true;}
+function announce(){
+  if(!annReady)return;
+  const d=S.def,key=d?Math.round(d.pressedUtc-S.wosOffsetMs):null,sig=d?Math.round(d.enemyArrival-S.wosOffsetMs):null;
+  if(key!==annKey){annKey=key;annSig=sig;if(key!==null){clearTimeout(editTimer);playClip(clips.set);}return;}
+  if(sig!==annSig){annSig=sig;if(d&&d.enemyArrival>gameNow()){clearTimeout(editTimer);editTimer=setTimeout(()=>playClip(clips.edit),1200);}}
+}
 // browsers only allow sound after a tap: the first tap anywhere on this page unlocks it
 for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>{const c=audio();if(c&&c.state!=='running')c.resume().catch(()=>{});},{passive:true});
 function switching(a){
   if(!a||!a.id||a.id===lastAlert)return;lastAlert=a.id;
   const age=gameNow()-a.at;if(!(age>-3000&&age<8000))return; // old alerts (e.g. on joining later) are ignored
   const b=$('alertBanner');b.hidden=false;clearTimeout(alertTimer);alertTimer=setTimeout(()=>{b.hidden=true;},6000);
-  const c=audio();if(c&&emgBuf&&c.state==='running'){const s=c.createBufferSource();s.buffer=emgBuf;s.connect(c.destination);s.start();}
+  playClip(emgBuf);
 }
 let role=LIVE?null:'operator';
 let previewUser=false; // operator only, this device only: show the screen exactly as a user sees it
@@ -357,8 +373,9 @@ function connect(){
   sock.onmessage=e=>{
     if(sock!==ws||e.data==='pong')return;let m;try{m=JSON.parse(e.data);}catch(x){return;}
     if(m.t==='init'){role=m.r==='operator'?'operator':'participant';ready=true;retry=1000;count=m.n||1;
+      annReady=false; // the room state on joining (or rejoining) is the baseline, not an announcement
       if(m.d&&Object.keys(m.d).length)apply(m.d);else if(isOperator())push('waitMin','waitSec','waitFineMs','enemyMin','enemySec','wosOffsetMs','def');
-      render();}
+      annBaseline();render();}
     else if(m.t==='patch'&&m.d)apply(m.d);
     else if(m.t==='count'){count=m.n||1;renderLive();}
   };
@@ -394,7 +411,7 @@ function renderInputs(){
   setHTML('startBtn',running?'↻ Restart':'▶ Start');
   $('stopBtn').disabled=!running;
 }
-function render(){renderLive();renderInputs();}
+function render(){renderLive();renderInputs();announce();}
 function frame(){
   const now=gameNow(),[cu,ct]=hms(now,true);
   setHTML('clockUtc',`${cu}<span class="t">${ct}</span>`);setHTML('clockKst',`${hms(now+KST)}<span class="t">${ct}</span>`);
@@ -417,6 +434,11 @@ function frame(){
       $('bar').style.width=(100*Math.min(1,left/total)).toFixed(2)+'%';
     }
     if(was==='idle')renderInputs();
+    if(Number.isFinite(march)){const dep=d.enemyArrival-march,key=Math.round(dep-S.wosOffsetMs),lead=dep-now;
+      if(depDone!==key){
+        if(lead<=RALLY_ANCHOR*1000+400&&lead>-300){depDone=key;if(dep-d.pressedUtc>1500)playClip(clips.depart,lead/1000-RALLY_ANCHOR);} // skip when Start itself was at departure
+        else if(lead<=-300)depDone=key; // joined after departure: nothing to say
+      }}
     $('arriveUtc').textContent=hms(d.enemyArrival);$('arriveKst').textContent=hms(d.enemyArrival+KST);
     $('flow').hidden=!Number.isFinite(march);$('hint').hidden=true;
     if(Number.isFinite(march)){$('flowRally').textContent=hms(d.enemyArrival-march);$('flowMarch').textContent=mmss(Math.round(march/1000));$('flowArrive').textContent=hms(d.enemyArrival);}
@@ -449,6 +471,7 @@ $('syncBtn').addEventListener('click',async()=>{const b=$('syncBtn');if(b.disabl
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sync();if(LIVE&&!ws)connect();}});
 $('roomName').textContent=ROOM==='main'?'':' · '+ROOM;
 
+if(!LIVE)annBaseline();
 render();sync();setInterval(sync,60000);connect();requestAnimationFrame(frame);loadSwitching();
 })();
 </script>
