@@ -575,8 +575,8 @@ function frame(){
     const left=r.arrival-now,total=Math.max(1,r.arrival-r.pressedUtc);
     hero.dataset.state=left>60000?'calm':left>30000?'focus':'late';
     setHTML('heroLabel',`Next · ${escH(label(nx))} reaches SFC in`);
-    setHTML('remain',mmsst(left));
-    $('bar').style.width=(100*Math.min(1,left/total)).toFixed(2)+'%';
+    setHTML('remain',`<span>${mmsst(left)}</span>`); // one inline line, so the tenths sit on the same baseline
+    $('bar').style.width=(100*Math.max(0,Math.min(1,1-left/total))).toFixed(2)+'%'; // fills left to right as arrival nears
     $('flow').hidden=false;$('hint').hidden=true;
     $('flowRally').textContent=hms(r.arrival-r.march*1000);$('flowMarch').textContent=mmss(r.march);$('flowArrive').textContent=hms(r.arrival);
   }
