@@ -168,11 +168,14 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 .rlive .v{font-weight:700;font-size:30px;line-height:1.1}
 .rlive .v .t{font-size:.55em;color:var(--muted)}
 .rlive .eta{font-size:13px;color:var(--muted)}
-.rmarch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+/* march: label, mm:ss and four small buttons on one line */
+.rmarch{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px;align-items:center}
 .rmarch .k{font-size:13px;color:var(--muted)}
-.rmarch .mmss input{font-size:18px;padding:6px 2px;width:2.6em}
-.rmarch .mmss .colon{font-size:18px}
-.rmarch .steps button{padding:8px 0}
+.rmarch .mmss{gap:3px}
+.rmarch .mmss input{font-size:16px;padding:6px 1px;width:2.3em}
+.rmarch .mmss .colon{font-size:16px}
+.rmarch .steps{gap:4px}
+.rmarch .steps button{padding:7px 0;font-size:12.5px;border-radius:7px}
 .lrow .rid{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rallies{display:grid;gap:8px}
 .rrow{display:grid;grid-template-columns:2.6em minmax(0,1fr) 6.2em;gap:8px;align-items:center;padding:6px;border-radius:12px;background:var(--bg);border:1.5px solid transparent;cursor:pointer}
@@ -493,15 +496,15 @@ function buildRallies(){
     <div class="steps" aria-label="${id.toUpperCase()} rally time correction">
       ${[[-10000,'−10'],[-1000,'−1'],[-100,'−0.1'],[100,'+0.1'],[1000,'+1'],[10000,'+10']].map(([d,t])=>`<button type="button" data-id="${id}" data-wait="${d}">${t}</button>`).join('')}</div>
     <div class="rmarch"><span class="k">March</span>
-      <span class="mmss"><input id="mm-${id}" data-id="${id}" class="march-in" inputmode="numeric" maxlength="3" aria-label="${id.toUpperCase()} march minutes"><span class="colon">:</span><input id="ms-${id}" data-id="${id}" class="march-in" inputmode="numeric" maxlength="2" aria-label="${id.toUpperCase()} march seconds"></span></div>
-    <div class="steps four" aria-label="${id.toUpperCase()} march time">
-      ${[[-10,'−10'],[-1,'−1'],[1,'+1'],[10,'+10']].map(([d,t])=>`<button type="button" data-id="${id}" data-march="${d}">${t}</button>`).join('')}</div>
+      <span class="mmss"><input id="mm-${id}" data-id="${id}" class="march-in" inputmode="numeric" maxlength="3" aria-label="${id.toUpperCase()} march minutes"><span class="colon">:</span><input id="ms-${id}" data-id="${id}" class="march-in" inputmode="numeric" maxlength="2" aria-label="${id.toUpperCase()} march seconds"></span>
+      <div class="steps four" aria-label="${id.toUpperCase()} march time">
+      ${[[-10,'−10'],[-1,'−1'],[1,'+1'],[10,'+10']].map(([d,t])=>`<button type="button" data-id="${id}" data-march="${d}">${t}</button>`).join('')}</div></div>
   </section>`).join('');
 }
 function renderRallies(now){
   if(!canEdit())return;
   for(const id of IDS){const r=S[id],run=running(r,now),gone=!run&&shown(r,now),rl=run?rallyLeft(r,now):0; // gone: arrived within the last 10 s
-    setHTML(`k-${id}`,run?(rl>0?'Rally':'Marching'):gone?'Arrived':'Rally (set)');
+    setHTML(`k-${id}`,run?(rl>0?'Rallying':'Marching'):gone?'Arrived':'Rally (set)');
     setHTML(`v-${id}`,run?(rl>0?mmsst(rl):mmsst(r.arrival-now)):mmss(r.set));
     setHTML(`eta-${id}`,run?`Departure ${hms(r.arrival-r.march*1000)} · Arrival ${hms(r.arrival)}`:'Press Start when this rally opens');
     const b=$(`btn-${id}`),act=run?'stop':'start';
