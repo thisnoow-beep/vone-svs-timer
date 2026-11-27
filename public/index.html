@@ -143,6 +143,10 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 /* every label uses the same style as "Now" (last, so it wins over the older label rules above) */
 .hero-label,.eta .lbl,.steps3 .lbl,.card-title,.hero[data-state="idle"] .hero-label{color:var(--text);font-weight:700;font-size:15px;letter-spacing:.04em}
 .hero[data-state="focus"] .hero-label{color:var(--accent)}
+.left-card{text-align:center}
+.left-card .card-title{justify-content:center}
+.left-time{font-size:clamp(40px,13vw,56px);font-weight:700;line-height:1.1}
+.left-time .t{font-size:.55em;color:var(--muted)}
 /* switching: an outlined accent button for the operator; a blinking banner on every screen */
 .btn.switching{background:transparent;border:1.5px solid var(--accent);color:var(--accent);min-height:48px;letter-spacing:.08em}
 .btn.switching:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
@@ -205,12 +209,11 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
     <div class="hint" id="hint"></div>
   </section>
 
-
-  <!-- operator only: the two inputs, each in its own card -->
-  <section class="panel op-card" hidden aria-labelledby="waitTitle">
-    <span class="lbl card-title" id="waitTitle">Enemy Rally time left</span>
-    <span class="mmss"><input id="waitMin" inputmode="numeric" maxlength="3" aria-label="집결 잔여시간 분 Rally minutes"><span class="colon">:</span><input id="waitSec" inputmode="numeric" maxlength="2" aria-label="집결 잔여시간 초 Rally seconds"><span class="fine" id="waitFine">.0</span></span>
-    <div class="steps" aria-label="집결 잔여시간 조정 Rally time fine tune">
+  <!-- live: rally time left until departure (shown only while a timer runs); the operator corrects a late Start here -->
+  <section class="panel left-card" id="leftCard" hidden aria-labelledby="leftTitle">
+    <span class="lbl card-title" id="leftTitle">Enemy Rally time left</span>
+    <div class="left-time num" id="leftTime">--:--<span class="t">.-</span></div>
+    <div class="steps op-only" aria-label="Rally time left correction">
       <button type="button" data-wait="-10000">−10</button>
       <button type="button" data-wait="-1000">−1</button>
       <button type="button" data-wait="-100">−0.1</button>
@@ -220,6 +223,8 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
     </div>
   </section>
 
+
+
   <section class="panel op-card" hidden aria-labelledby="marchTitle">
     <span class="lbl card-title" id="marchTitle">Leader march time</span>
     <span class="mmss"><input id="marchMin" inputmode="numeric" maxlength="3" aria-label="행군시간 분 March minutes"><span class="colon">:</span><input id="marchSec" inputmode="numeric" maxlength="2" aria-label="행군시간 초 March seconds"></span>
@@ -228,6 +233,18 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
       <button type="button" data-march="-1">−1</button>
       <button type="button" data-march="1">+1</button>
       <button type="button" data-march="10">+10</button>
+    </div>
+  </section>
+
+  <!-- operator only: the starting value used when Start is pressed (the enemy rally normally begins at 5:00) -->
+  <section class="panel op-card" hidden aria-labelledby="setTitle">
+    <span class="lbl card-title" id="setTitle">Enemy Rally time set</span>
+    <span class="mmss"><input id="waitMin" inputmode="numeric" maxlength="3" aria-label="Rally time set minutes"><span class="colon">:</span><input id="waitSec" inputmode="numeric" maxlength="2" aria-label="Rally time set seconds"></span>
+    <div class="steps four" aria-label="Rally time set">
+      <button type="button" data-set="-10">−10</button>
+      <button type="button" data-set="-1">−1</button>
+      <button type="button" data-set="1">+1</button>
+      <button type="button" data-set="10">+10</button>
     </div>
   </section>
 
@@ -313,7 +330,7 @@ const pad=(n,w=2)=>String(n).padStart(w,'0');
 function hms(ms,tenths){const d=new Date(ms);const s=`${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;return tenths?[s,'.'+Math.floor(d.getUTCMilliseconds()/100)]:s;}
 const KST=9*3600e3;
 const sec=(m,s)=>{m=String(m??'');s=String(s??'');if(!/^\d{0,3}$/.test(m)||!/^\d{0,2}$/.test(s)||(!m&&!s))return NaN;const a=+m||0,b=+s||0;return b<60?a*60+b:NaN;};
-const waitMs=()=>{const w=sec(S.waitMin,S.waitSec);return Number.isFinite(w)?w*1000+S.waitFineMs:NaN;};
+const waitMs=()=>{const w=sec(S.waitMin,S.waitSec);return Number.isFinite(w)?w*1000:NaN;}; // the set value is whole seconds; late presses are corrected on the live card
 const marchMs=()=>{const m=sec(S.enemyMin,S.enemySec);return Number.isFinite(m)?m*1000:NaN;};
 const mmss=totalSec=>`${pad(Math.floor(totalSec/60))}:${pad(totalSec%60)}`;
 const signed=ms=>(ms>=0?'+':'−')+(Math.abs(ms)/1000).toFixed(1)+'s';
@@ -321,12 +338,14 @@ const signed=ms=>(ms>=0?'+':'−')+(Math.abs(ms)/1000).toFixed(1)+'s';
 /* ---------- actions (operator) ---------- */
 let msgTimer=0;
 function say(ko,en,warn){const m=$('msg');m.textContent=en;m.className='msg'+(warn?' warn':'');clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.textContent='';},6000);}
+// While the timer runs, "Enemy Rally time left" counts down live: it is departure (arrival - march) minus now.
+const runningDef=()=>S.def&&S.def.enemyArrival>gameNow()?S.def:null;
+function liveWait(){const d=runningDef(),m=marchMs();return d&&Number.isFinite(m)?Math.max(0,d.enemyArrival-m-gameNow()):null;}
 function setWait(totalMs){
   const before=waitMs();
   const after=Math.max(0,Math.min(999*60000+59900,Math.round(totalMs/100)*100)),s=Math.floor(after/1000);
   S.waitMin=pad(Math.floor(s/60));S.waitSec=pad(s%60);S.waitFineMs=after-s*1000;
-  if(S.def&&Number.isFinite(before)){S.def.enemyArrival+=after-before;S.def.opponentWait=s;}
-  push('waitMin','waitSec','waitFineMs','def');
+  push('waitMin','waitSec','waitFineMs');
 }
 function setMarch(m,s){
   const before=marchMs();S.enemyMin=m;S.enemySec=s;const after=marchMs();
@@ -403,7 +422,6 @@ function renderLive(){
 function renderInputs(){
   const act=document.activeElement,set=(id,v)=>{const el=$(id);if(el!==act&&el.value!==v)el.value=v;el.disabled=!canEdit();};
   set('waitMin',S.waitMin);set('waitSec',S.waitSec);set('marchMin',S.enemyMin);set('marchSec',S.enemySec);
-  $('waitFine').textContent='.'+Math.round(S.waitFineMs/100);
   $('offsetText').textContent=S.wosOffsetMs?signed(S.wosOffsetMs).slice(0,-1):'0.0';$('offsetText').classList.toggle('set',!!S.wosOffsetMs);
   document.querySelectorAll('.op-only').forEach(el=>el.hidden=!canEdit());
   document.querySelectorAll('.op-card').forEach(el=>el.hidden=!canEdit()); // users (view only) do not see the operator cards at all
@@ -423,7 +441,7 @@ function frame(){
     setHTML('hint',canEdit()?bi('시간 입력 후 시작','Set times, then Start')
       :bi('운영자 시작 대기','Waiting for operator'));
     $('hint').hidden=false;
-    if(was!=='idle')renderInputs(); // the start button reads "Start" again once the timer has run out
+    if(was!=='idle'){renderInputs();$('leftCard').hidden=true;} // run out or stopped: "Start" again, no live rally count
   }else{
     const total=Math.max(1,d.enemyArrival-d.pressedUtc),march=marchMs();
     {
@@ -434,6 +452,9 @@ function frame(){
       $('bar').style.width=(100*Math.min(1,left/total)).toFixed(2)+'%';
     }
     if(was==='idle')renderInputs();
+    $('leftCard').hidden=!Number.isFinite(march);
+    if(Number.isFinite(march)){const rem=Math.max(0,d.enemyArrival-march-now),rs=Math.floor(rem/1000);
+      setHTML('leftTime',`${mmss(rs)}<span class="t">.${Math.floor(rem%1000/100)}</span>`);}
     if(Number.isFinite(march)){const dep=d.enemyArrival-march,key=Math.round(dep-S.wosOffsetMs),lead=dep-now;
       if(depDone!==key){
         if(lead<=RALLY_ANCHOR*1000+400&&lead>-300){depDone=key;if(dep-d.pressedUtc>1500)playClip(clips.depart,lead/1000-RALLY_ANCHOR);} // skip when Start itself was at departure
@@ -449,12 +470,15 @@ function frame(){
 /* ---------- wiring ---------- */
 const clean=(el,n)=>{const v=el.value.replace(/\D/g,'').slice(0,n);if(v!==el.value)el.value=v;};
 for(const [id,n] of [['waitMin',3],['waitSec',2],['marchMin',3],['marchSec',2]])$(id).addEventListener('input',e=>clean(e.target,n));
-const commitWait=()=>{if(!canEdit())return;const s=sec($('waitMin').value,$('waitSec').value);if(!Number.isFinite(s)){say('초는 00~59','Seconds 00–59',true);render();return;}setWait(s*1000);};
+const commitWait=()=>{if(!canEdit())return;const s=sec($('waitMin').value,$('waitSec').value);if(!Number.isFinite(s)){say('초는 00~59','Seconds 00–59',true);render();return;}
+  setWait(s*1000);};
 const commitMarch=()=>{if(!canEdit())return;const m=$('marchMin').value,s=$('marchSec').value;if(!Number.isFinite(sec(m,s))){say('초는 00~59','Seconds 00–59',true);render();return;}setMarch(pad(+m||0),pad(+s||0));};
 for(const id of ['waitMin','waitSec'])$(id).addEventListener('change',commitWait);
 for(const id of ['marchMin','marchSec'])$(id).addEventListener('change',commitMarch);
 for(const id of ['waitMin','waitSec','marchMin','marchSec'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
-document.querySelectorAll('[data-wait]').forEach(b=>b.addEventListener('click',()=>{if(!canEdit())return;const w=waitMs();if(!Number.isFinite(w)){say('잔여시간 먼저 입력','Enter rally time first',true);return;}setWait(w+Number(b.dataset.wait));}));
+document.querySelectorAll('[data-wait]').forEach(b=>b.addEventListener('click',()=>{if(!canEdit())return;
+  const live=liveWait();if(live===null)return;const next=Math.max(0,live+Number(b.dataset.wait));S.def.enemyArrival+=next-live;push('def');}));
+document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{if(!canEdit())return;const w=sec(S.waitMin,S.waitSec);if(!Number.isFinite(w)){say('','Check rally time set',true);return;}setWait(Math.max(0,w+Number(b.dataset.set))*1000);}));
 document.querySelectorAll('[data-march]').forEach(b=>b.addEventListener('click',()=>{if(!canEdit())return;const m=marchMs();if(!Number.isFinite(m)){say('행군시간 확인','Check march time',true);return;}const s=Math.max(0,Math.min(999*60+59,Math.round(m/1000)+Number(b.dataset.march)));setMarch(pad(Math.floor(s/60)),pad(s%60));}));
 document.querySelectorAll('[data-offset]').forEach(b=>b.addEventListener('click',()=>{if(!canEdit())return;const v=Number(b.dataset.offset);setOffset(v===0?0:S.wosOffsetMs+v);}));
 $('appPill').addEventListener('click',()=>{if(!isOperator())return;previewUser=!previewUser;render();});
