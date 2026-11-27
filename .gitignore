@@ -1,0 +1,29 @@
+# Only the files that run the service are tracked. Everything else is ignored by default.
+# To publish another file, add a "!path" line below.
+
+/*
+
+# Service
+!/public/
+!/src/
+!/wrangler.jsonc
+
+# Voice source actually used: the single TTS take and the 66 clips cut from it
+!/voice-src/
+
+# Package / install
+!/package.json
+!/pnpm-lock.yaml
+!/pnpm-workspace.yaml
+
+# Repo docs
+!/README.md
+!/.gitignore
+
+# Never publish, even inside allowed folders
+.env
+.env.*
+.dev.vars*
+*.log
+.DS_Store
+Thumbs.db

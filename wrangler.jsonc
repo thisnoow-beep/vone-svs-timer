@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vone-svs-timer",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-01-01",
+  // 서비스를 잠시 내리려면 workers_dev를 false로 바꾸고 `pnpm exec wrangler deploy`
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOM", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

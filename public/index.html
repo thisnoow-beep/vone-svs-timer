@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101d3b">
+<meta name="description" content="V.ONE WOS SVS 수성·방어 군청 모드 / 공성·공격 버건디 모드 / UTC-KST 목표시간 계산">
+<title>브이원_V.ONE 상대 집결 대응 타임라인 v57</title>
+<style>
+:root{color-scheme:dark;--bg:#071622;--panel:#10283a;--panel2:#0c2233;--edge:#365a72;--ink:#f0faff;--sub:#b0cedd;--lime:#caff55;--yellow:#ffdd71;--red:#ff5271}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(85% 520px at 15% -160px,#23578077,transparent),#071622;color:var(--ink);font:14px/1.34 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #aff7ff;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.09)}.wrap{max-width:1480px;margin:auto;padding:10px 12px 18px}.panel{border:1px solid var(--edge);border-radius:13px;background:linear-gradient(140deg,#142e42,#0b2234);box-shadow:0 7px 25px #0002}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 13px;flex-wrap:wrap}h1{font-size:17px;letter-spacing:-.04em;margin:0}h1 em{font-style:normal;color:#8de3ff}.brand small{display:block;color:#a7cbdc;margin-top:2px;font-size:11px;font-weight:700}.clocks{display:flex;align-items:stretch;gap:7px}.clock{background:#091e2d;border:1px solid #46748c;border-radius:9px;padding:5px 10px;min-width:153px}.clock label{font-size:10px;font-weight:900;color:#a4d7ea;display:block}.clock strong{font-size:24px;letter-spacing:.03em;display:block;line-height:1.08}.clock small{font-size:10px;color:#a4bfd0}.clock.utc{border-color:#acd967;background:#142e2d}.clock.utc label{color:#dbff8b}.clock.utc strong{color:var(--lime);text-shadow:0 0 12px #9dfa5066;font-size:27px}.clock.kst strong{color:#b4e6ff}.tiny{font-size:11px;padding:5px 8px;border:1px solid #537b8c;background:#204057;color:white;border-radius:7px;font-weight:800}.sync-status{font-size:10px;color:#a8c6d5;text-align:right;max-width:130px}
+.hero{margin-top:8px;padding:10px 13px}.hero-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.hero-title strong{font-size:17px}.hero-title small{font-size:11px;color:#b2d8e7}.setup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}.enemy{display:flex;align-items:center;flex-wrap:wrap;gap:7px;background:#301d2c;border:1px solid #a55579;border-radius:10px;padding:7px 10px;flex:1 1 290px}.enemy label{font-size:12px;font-weight:900;color:#ffc9d9}.enemy input{height:35px;width:65px;text-align:center;border-radius:6px;border:1px solid #bb7594;background:#121c2b;color:white;font-size:21px;font-weight:1000}.enemy input.invalid{border-color:var(--red);background:#4f2339}.enemy span{font-size:11px;color:#f8c1d3;font-weight:800}.opponent-wait{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:2px solid #ffe07f;background:#4c3518;border-radius:9px;padding:5px 8px;font-size:12px;font-weight:850}.opponent-wait label{font-weight:950;color:#ffe9a5;white-space:nowrap}.opponent-wait input{width:49px;height:33px;border:1px solid #f4bd58;border-radius:6px;background:#241b19;color:#ffef91;text-align:center;font-size:19px;font-weight:1000}.opponent-wait small{font-weight:850;color:#ffe5a4}.opponent-wait input.invalid{border-color:#ff5877;background:#68283e;color:#ffe4e9}.rally-box{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.rally-box>span{font-size:12px;color:#b9dfed;font-weight:900}.rally-box label{font-size:12px;color:#b9dfed;font-weight:900}.rally-input{display:flex;align-items:center;gap:6px;background:#12372e;padding:4px 8px;border:1px solid #9aff69;border-radius:9px}.rally-input input{width:51px;height:33px;border:1px solid #80bb83;border-radius:6px;text-align:center;background:#081f25;color:#d0ff82;font-size:19px;font-weight:1000}.rally-input small{font-size:12px;color:#d1f5dc;font-weight:900}.rally-input input.invalid{border-color:#ff6177;background:#4a2430;color:#ffe1e5}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}.btn{border:1px solid #54849e;background:#24485e;border-radius:8px;color:#f4fbff;padding:8px 11px;font-weight:900;font-size:12px;white-space:nowrap}.btn.start{background:linear-gradient(125deg,#ceff78,#83e845);border:2px solid #e1ffa0;color:#163019;font-size:17px;min-width:207px;box-shadow:0 0 13px #bcff5463}.btn.stop{background:#6a2940;border:2px solid #fd879b;color:#ffe4eb;font-size:15px;min-width:91px}.btn.copy{background:linear-gradient(120deg,#7addff,#36a6e8);border:1px solid #beedff;color:#072f46;font-size:14px}.msg{font-size:12px;font-weight:850;color:#c3deea;flex:1 1 250px}.msg.warn{color:#ff9fac}.msg.ok{color:#baff9d}
+.results{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;margin-top:8px}.result{min-width:0;padding:9px 12px;background:#0c2739;border:1px solid #42627b;border-radius:11px}.result.enemy-arrival{border-color:#ec8c9d;background:linear-gradient(120deg,#3d2335,#252238)}.result label{display:block;font-size:12px;font-weight:900;color:#b9dceb}.result strong{font-size:31px;line-height:1.1;display:block;margin:4px 0;color:#e7fbff;letter-spacing:.025em;white-space:nowrap}.result.enemy-arrival strong{color:#ffcbca}.result small{display:block;color:#accbd9;font-size:10px}.result.count-target strong{color:var(--lime)}.result.count-target strong.urgent{font-size:41px;color:#ff4a64;animation:red-blink .7s step-end infinite}.result.count-target strong.arrived{color:#ffe185}.result.count-target strong.past{font-size:23px;color:#afbdc9}.result .stat{font-size:14px;color:#bfffad}
+.section-head{margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.section-head h2{font-size:16px;margin:0;letter-spacing:-.02em}.section-head small{color:#b0cddc;font-size:11px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.card{--c:#ffb741;min-width:0;background:#0e2435;border:1px solid #3d5e73;border-top:4px solid var(--c);border-radius:10px;overflow:hidden}.card[data-i="1"]{--c:#c0ff5f}.card[data-i="2"]{--c:#64e4ff}.card[data-i="3"]{--c:#bba4ff}.card[data-i="4"]{--c:#ff84bf}.card[data-i="5"]{--c:#77f5c5}.card-head{display:flex;align-items:center;gap:6px;padding:7px 8px;background:#142c40}.tag{background:var(--c);color:#112335;border-radius:6px;font-size:13px;font-weight:1000;min-width:25px;height:25px;display:grid;place-items:center}.join{display:flex;align-items:center;gap:3px;color:var(--c);font-size:11px;font-weight:950;white-space:nowrap;cursor:pointer}.join input{accent-color:var(--c);width:16px;height:16px;margin:0}.name{min-width:0;flex:1;background:transparent;color:var(--c);font-weight:950;border:1px solid transparent;border-radius:5px;padding:3px;font-size:14px}.name:focus{border-color:var(--c);background:#081e2e}.card-mid{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 9px}.card-mid>label{font-size:11px;color:#c4dce9;font-weight:800}.card-mid .minsec{display:flex;align-items:center;gap:3px}.minsec input{height:31px;width:45px;text-align:center;border-radius:6px;border:1px solid #51748a;background:#081b2a;color:#fff;font-size:17px;font-weight:950}.minsec input.invalid{border-color:#ff536d;background:#462234}.minsec small{color:#b4d4e2;font-size:10px}.begin{display:flex;align-items:center;justify-content:space-between;padding:5px 9px;background:color-mix(in srgb,var(--c) 12%,#0c2835);border-top:1px solid color-mix(in srgb,var(--c) 24%,#243a4c)}.begin span{font-size:10px;color:#bcd5e2;font-weight:900}.begin strong{font-size:21px;letter-spacing:.03em;color:var(--c);font-weight:1000}.begin strong.missed{color:#ff9da9}.begin small{font-size:9px;color:#accbd9}.counter-box{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 9px}.counter-box label{color:#b6d3e1;font-size:10px;font-weight:800}.count{font-size:27px;color:#e8f7ff;font-weight:1000;line-height:1;white-space:nowrap}.count.urgent{font-size:38px;color:var(--c);animation:soft-pulse .8s ease-in-out infinite alternate}.count.go{font-size:29px;color:#ffe07d}.count.past{font-size:15px;color:#a9bac6}.count.missed{font-size:14px;color:#ff9fab}.offset{background:#091d2b;border-top:1px solid #2c4e61;padding:4px 9px;display:flex;justify-content:space-between;gap:5px;font-size:10px;color:#b5cfdd}.offset strong{color:var(--c);font-size:12px}.card.inactive{opacity:.62;border-top-color:#667f8b}.card.inactive .card-mid,.card.inactive .begin,.card.inactive .counter-box,.card.inactive .offset{display:none}.inactive-note{display:none;text-align:center;padding:21px 5px;color:#ffd3dc;font-size:12px;font-weight:950}.card.inactive .inactive-note{display:block}
+.report{margin-top:10px;padding:9px 12px}.report-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.report-top h2{font-size:16px;margin:0}.report-top small{color:#aecfdd;font-size:11px}.report-actions{display:flex;gap:7px;flex-wrap:wrap}.report textarea{width:100%;margin-top:7px;display:block;min-height:132px;max-height:270px;resize:vertical;border:1px solid #53758c;border-radius:9px;background:#071d2e;color:#edf8ff;line-height:1.56;font-size:13px;font-weight:750;padding:9px 12px}.report-help{margin-top:5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10px;color:#a5c5d5}.copy-state{font-weight:900;color:#b6ffae}.copy-state.error{color:#ffc5ad}footer{padding:7px 2px 0;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:10px;color:#a6c6d6}
+@keyframes red-blink{0%,100%{opacity:1;text-shadow:0 0 16px #ff3d67}50%{opacity:.23;text-shadow:none}}@keyframes soft-pulse{from{opacity:1;transform:scale(1)}to{opacity:.67;transform:scale(.94)}}@media(prefers-reduced-motion:reduce){.urgent{animation:none!important}}
+@media(max-width:1080px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.results{grid-template-columns:1fr 1fr}.result.enemy-arrival{grid-column:span 2}.clocks{margin-left:0}}@media(max-width:620px){.wrap{padding:7px}.clocks{width:100%}.clock{flex:1;min-width:0}.clock strong{font-size:21px}.clock.utc strong{font-size:25px}.sync-status{display:none}h1{font-size:15px}.results{grid-template-columns:1fr}.result.enemy-arrival{grid-column:span 1}.cards{grid-template-columns:1fr}.hero{padding:9px}.setup{gap:7px}.enemy{flex-basis:100%}.rally-box{flex-basis:100%}.rally-input{flex:1;justify-content:center}.controls .btn.start{flex:1}.report-actions{width:100%}.report-actions button{flex:1}.section-head h2{font-size:15px}}
+@media(min-width:1081px) and (max-height:830px){.wrap{padding:4px 9px 5px}header{padding:3px 10px}h1{font-size:15px}.clock{padding:2px 7px}.clock strong{font-size:19px}.clock.utc strong{font-size:23px}.brand small{margin-top:0}.hero{margin-top:4px;padding:4px 10px}.hero-title strong{font-size:15px}.setup{margin-top:4px}.enemy{padding:4px 8px}.enemy input{height:28px;font-size:17px}.opponent-wait{padding:2px 6px}.opponent-wait input{height:27px;font-size:16px}.rally-input{padding:2px 7px}.rally-input input{height:27px;font-size:16px}.controls{margin-top:3px}.btn.start{font-size:14px;min-width:168px;padding:6px 9px}.btn.stop{font-size:13px;padding:6px 9px}.result{padding:4px 9px}.results{margin-top:4px}.result strong{font-size:24px;margin:1px 0}.result.count-target strong.urgent{font-size:31px}.section-head{margin-top:4px}.cards{margin-top:3px;gap:4px}.card-head{padding:2px 6px}.tag{height:21px;min-width:21px}.card-mid{padding:2px 7px}.minsec input{height:25px;font-size:15px;width:42px}.begin{padding:2px 7px}.begin strong{font-size:17px}.counter-box{padding:2px 7px}.count{font-size:23px}.count.urgent{font-size:30px}.offset{padding:1px 7px}.report{margin-top:4px;padding:4px 9px}.report textarea{margin-top:3px;min-height:94px;font-size:11px;line-height:1.2;padding:4px 9px}.report-help{margin-top:1px}.report-top h2{font-size:14px}footer{padding-top:3px}}
+
+/* v37: independent fixed solo participant and two-wave chat report */
+.solo-panel{display:grid;grid-template-columns:minmax(180px,1.45fr) minmax(200px,1.25fr) minmax(180px,1fr);gap:9px;align-items:center;margin-top:8px;padding:9px 12px;border:2px solid #f0cb6e;border-radius:11px;background:linear-gradient(105deg,#302d21,#192c33 72%);box-shadow:inset 0 0 18px #e4d07412}
+.solo-panel .solo-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.solo-label b{font-size:15px;color:#ffea91;white-space:nowrap}.solo-label small{font-size:10px;color:#ffedbd}.solo-input{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.solo-input label{font-size:11px;font-weight:900;color:#dfecf2}.solo-input input{width:48px;height:33px;background:#071d2e;border:1px solid #d0a75e;border-radius:6px;text-align:center;color:white;font-size:18px;font-weight:900}.solo-input input.invalid{background:#4b2633;border-color:#ff577b}.solo-input small{font-size:11px;color:#e2d8ba}.solo-time{display:flex;align-items:center;gap:7px;justify-content:center}.solo-time .solo-at{font-size:23px;font-weight:1000;color:#ffe596;white-space:nowrap}.solo-time .solo-at small{display:block;font-size:10px;color:#c9d8dc;font-weight:800}.solo-counter{display:flex;align-items:center;justify-content:flex-end;gap:8px}.solo-counter span{font-size:11px;color:#e4d9ba;font-weight:850}.solo-counter strong{font-size:27px;font-weight:1000;color:#c4ff7b;white-space:nowrap}.solo-counter strong.urgent{color:#fff0a3;font-size:37px;animation:soft-pulse .8s infinite alternate}.solo-counter strong.go{color:#c9ff72;font-size:32px}.solo-counter strong.past,.solo-counter strong.missed{font-size:13px;color:#ffa0ad}
+.report textarea{min-height:75px}
+.report-note{font-size:10px;color:#e0bf8e;margin-top:4px;line-height:1.3}
+@media(max-width:900px){.solo-panel{grid-template-columns:1fr 1fr}.solo-counter{grid-column:span 2;justify-content:center;border-top:1px solid #6d6339;padding-top:5px}}@media(max-width:620px){.solo-panel{grid-template-columns:1fr;gap:8px}.solo-counter{grid-column:span 1;justify-content:space-between}.solo-time{justify-content:flex-start}.solo-panel .solo-label b{font-size:14px}}
+@media(min-width:1081px) and (max-height:850px){.solo-panel{margin-top:4px;padding:4px 10px;gap:6px}.solo-label b{font-size:13px}.solo-input input{height:26px;font-size:15px}.solo-time .solo-at{font-size:19px}.solo-counter strong{font-size:23px}.report textarea{min-height:57px;line-height:1.24;font-size:12px}.report-note{font-size:9px;margin-top:1px}}
+
+@media(min-width:1081px) and (max-height:850px){
+ .wrap{padding-top:2px;padding-bottom:0}
+ .hero{padding-top:3px;padding-bottom:3px}
+ .card-head{padding:1px 6px}.card-mid{padding:1px 7px}.minsec input{height:23px}.begin{padding:1px 7px}.counter-box{padding:1px 7px}.offset{padding:0 7px}
+ .solo-panel{padding:2px 9px;margin-top:3px}
+ .report{padding:3px 8px}.report textarea{min-height:51px;font-size:11px;line-height:1.15;padding:3px 7px}.report-note{font-size:9px;margin-top:1px}.report-help{font-size:9px}
+}
+
+/* v40: 방어/공격 작전 분리 & 수성 두 개 독립 행군 카운터 */
+.tactical-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:7px 12px;border-radius:10px}
+.tactical-head h2{font-size:17px;margin:0;font-weight:1000;letter-spacing:-.025em}.tactical-head small{display:block;font-size:11px;margin-top:2px;color:#d2e5ef;font-weight:750}
+.defense-section{margin-top:9px;padding:7px 8px 8px;background:linear-gradient(120deg,#12344d,#10283b);border:2px solid #53c9ff}
+.defense-head{border-left:5px solid #61d8ff;background:linear-gradient(90deg,#164e6e,#14354a)}.defense-head h2{color:#a5edff}
+.tactical-legend{border:1px solid #7ce1ff;border-radius:7px;padding:5px 9px;background:#1b5676;color:#e2faff;font-weight:1000;font-size:11px}
+.defense-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+.defense-card{min-width:0;background:#071e31;border:1px solid #3e91b8;border-left:5px solid #4cdbff;border-radius:9px;padding:8px 9px}
+.defense-card[data-defense="2"]{border-left-color:#aaafff;border-color:#747eb8;background:#172036}
+.defense-top{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:7px}
+.defense-top>strong{font-size:15px;color:#79e2ff}.defense-card[data-defense="2"] .defense-top>strong{color:#c3c2ff}
+.defense-top label{display:flex;align-items:center;gap:5px;color:#d8e9f2;font-size:11px;font-weight:850}
+.defense-top input{width:48px;height:30px;border:1px solid #6ab8db;border-radius:6px;background:#092c3e;color:#fff;text-align:center;font-size:17px;font-weight:1000}
+.defense-top input.invalid{border-color:#ff5d7d;background:#542736}
+.defense-top small{font-size:11px;color:#bbd6e5}
+.defense-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.defense-info>div{min-width:0;border:1px solid #2f5e79;border-radius:7px;background:#102e43;padding:5px 6px}
+.defense-info small{font-size:10px;color:#afcddb;display:block;font-weight:850;margin-bottom:2px}
+.def-at,.def-count{display:block;font-size:20px;font-weight:1000;white-space:nowrap;color:#c3f5ff;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.def-count{color:#d6ff96}.def-at.missed,.def-count.missed{color:#ff9cb3;font-size:13px}.def-count.urgent{color:#ffde86;font-size:28px;animation:soft-pulse .8s infinite alternate}
+.def-count.go,.def-count.arrived{color:#c6ff8a}.def-count.danger{font-size:29px;color:#ff5268;animation:red-blink .7s step-end infinite}.def-count.past{font-size:12px;color:#9cb5c6}
+.defense-date{display:block;font-size:10px;color:#b8d1df;margin-top:4px}
+.attack-section{margin-top:9px;padding:7px 8px 8px;border:2px solid #ffac6a;border-radius:12px;background:linear-gradient(130deg,#362c2d,#102337 40%)}
+.attack-head{background:linear-gradient(90deg,#583426,#2e3140);border-left:5px solid #ffae5d}
+.attack-head h2{color:#ffd19c}
+.attack-head .rally-box{margin-left:auto}.attack-head .rally-input{background:#45331d;border-color:#ffc370}.attack-head .rally-input input{background:#2b2218;border-color:#c6985c;color:#fff2bc}
+.report{border:2px solid #bcf09e}.report-top h2{color:#dbffc0}.report textarea{min-height:88px}
+@media(max-width:1120px){.defense-info{grid-template-columns:repeat(2,minmax(0,1fr))}.defense-grid{gap:6px}}
+@media(max-width:680px){.defense-grid{grid-template-columns:1fr}.defense-info{grid-template-columns:repeat(2,minmax(0,1fr))}.tactical-legend{display:none}.attack-head .rally-box{margin-left:0}.tactical-head{padding:7px}.defense-card{padding:7px}}
+@media(min-width:1081px) and (max-height:830px){.tactical-head{padding:4px 8px}.tactical-head h2{font-size:15px}.tactical-head small{font-size:10px}.defense-section,.attack-section{margin-top:5px;padding:4px 6px 5px}.defense-grid{margin-top:4px;gap:6px}.defense-card{padding:3px 7px}.defense-top{margin-bottom:4px}.defense-top input{height:24px;font-size:14px}.defense-info>div{padding:3px 6px}.def-at,.def-count{font-size:17px}.def-count.danger{font-size:24px}.def-count.urgent{font-size:24px}.report textarea{min-height:64px}}
+@media(prefers-reduced-motion:reduce){.def-count.urgent,.def-count.danger{animation:none!important}}
+
+/* v41: completely independent defender and attacker timelines */
+.defense-section{background:linear-gradient(135deg,#102e4b,#0c2437);border-color:#4cbfe5}
+.hero{border:2px solid #7299bf}
+.hero-title strong{color:#d6efff}
+.attack-section{background:linear-gradient(130deg,#362719,#1b2735 55%);border-color:#eeac54}
+.results.defense-results{grid-template-columns:1fr 1fr}
+.defense-info{grid-template-columns:repeat(3,minmax(0,1fr))}
+.attack-setup{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:7px 2px 8px}
+.attack-target{flex:2 1 510px;border:1px solid #b68551;border-radius:10px;background:#342b29;padding:8px 10px;min-width:0}
+.attack-target-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.attack-target-head strong{font-size:14px;color:#ffe3ab}
+.zone-buttons{display:flex;gap:5px}
+.zone-buttons button{padding:5px 9px;border-radius:6px;border:1px solid #697c87;background:#213c4e;color:#cfdfeb;font-weight:900;font-size:11px}
+.zone-buttons button[aria-pressed=true]{background:#258add;border-color:#89e7ff;color:white;box-shadow:0 0 8px #59cfff66}
+.attack-target[data-zone=kst] .zone-buttons button[aria-pressed=true]{background:#d17821;border-color:#ffdf93;color:#fff3da;box-shadow:0 0 8px #ffc26166}
+.attack-target[data-zone=utc]{background:linear-gradient(105deg,#0b4b71,#12324b);border-color:#49cfff;box-shadow:inset 0 0 16px #18bafb20}
+.attack-target[data-zone=kst]{background:linear-gradient(105deg,#70421b,#3d291c);border-color:#ffbd69;box-shadow:inset 0 0 16px #ffc35e1d}
+.zone-pairs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.zone-field{border:1px solid #576e7a;border-radius:8px;padding:5px 7px;background:#132b3dbb;min-width:0}
+.zone-field[data-active=true]{border:2px solid #8ceeff;background:#074265}
+.attack-target[data-zone=kst] .zone-field[data-active=true]{border-color:#ffe19b;background:#764818}
+.zone-field label{display:block;font-size:11px;font-weight:950;color:#d1eaff;margin-bottom:4px}
+.zone-field .time-fields{display:flex;gap:5px}
+.zone-field input{min-width:0;flex:1 1 55%;height:33px;padding:3px 5px;color:white;background:#061a29;border:1px solid #6591a6;border-radius:6px;font-size:12px;font-weight:850;color-scheme:dark}
+.zone-field input[type=time]{flex:1 1 45%}
+.attack-controls{flex:1 1 240px;display:flex;flex-direction:column;gap:5px;justify-content:center}
+.attack-controls .btn{width:100%}.attack-controls .btn.start{min-width:0}
+.attack-msg{font-size:11px;min-height:19px;color:#d1e7ea;font-weight:850}.attack-msg.warn{color:#ffadad}.attack-msg.ok{color:#b8ff9a}
+.attack-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:7px 0 8px}
+.attack-status>div{background:#0d2636;border:1px solid #976e4c;border-radius:9px;padding:7px 9px;min-width:0}
+.attack-status label{font-size:11px;font-weight:900;color:#fbdcb8;display:block}
+.attack-status strong{display:block;font-size:26px;color:#f7ffcc;font-weight:1000;letter-spacing:.02em;white-space:nowrap}
+.attack-status small{color:#b5d0da;font-size:10px;display:block;min-height:13px}
+.attack-status #atkCountdown.urgent{font-size:35px;color:#ff5268;animation:red-blink .7s step-end infinite}
+.attack-status #atkCountdown.arrived{color:#baff96}
+.attack-status #atkCountdown.past{font-size:16px;color:#aebec9}
+.attack-arrival-line{display:flex;justify-content:space-between;align-items:center;padding:4px 9px;border-top:1px solid #36596b;background:#0d293a;gap:6px}
+.attack-arrival-line span{font-size:10px;font-weight:900;color:#c3d8e2}
+.attack-arrival-line strong{font-size:19px;color:var(--c);font-weight:1000}
+.card.inactive .attack-arrival-line{display:none}
+.defense-date{font-size:9px}
+@media(max-width:800px){.attack-status{grid-template-columns:1fr 1fr}.attack-status>div:last-child{grid-column:span 2}.zone-pairs{grid-template-columns:1fr}.defense-info{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:470px){.defense-info{grid-template-columns:1fr 1fr}.defense-info>div:last-child{grid-column:span 2}.zone-field .time-fields{flex-wrap:wrap}.zone-field input{min-width:100%}.attack-status strong{font-size:20px!important}}
+@media(min-width:1081px) and (max-height:850px){
+ .hero{margin-top:4px}.hero-title strong{font-size:14px}.results{margin-top:3px}.result{padding:4px 7px}
+ .defense-info{grid-template-columns:repeat(3,minmax(0,1fr))}.defense-section{margin-top:4px}.attack-section{margin-top:4px}
+ .attack-setup{gap:5px;margin:3px 1px}.attack-target{padding:4px 7px}.attack-target-head{margin-bottom:3px}
+ .zone-field{padding:3px 5px}.zone-field label{margin-bottom:2px}.zone-field input{height:26px}
+ .attack-controls{gap:3px}.attack-controls .btn{padding:5px 7px}.attack-controls .btn.start{font-size:14px}
+ .attack-status{margin:3px 0 4px;gap:5px}.attack-status>div{padding:3px 7px}.attack-status strong{font-size:21px}
+ .card-head{padding:1px 5px}.card-mid{padding:1px 6px}.begin{padding:1px 6px}.counter-box{padding:1px 6px}.offset{padding:1px 6px}.attack-arrival-line{padding:2px 6px}.attack-arrival-line strong{font-size:15px}
+ .report{margin-top:4px}.report textarea{min-height:55px}
+}
+@media(prefers-reduced-motion:reduce){.attack-status #atkCountdown.urgent{animation:none}}
+
+/* v42: one-operation-at-a-time workspace and multilingual reports */
+.mode-view[hidden]{display:none!important}
+.mode-nav{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px}
+.mode-button{min-height:60px;text-align:left;padding:9px 14px;border-radius:10px;border:2px solid #425d75;background:#102538;color:#b5ccdb;display:flex;flex-direction:column;justify-content:center;gap:3px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.mode-button b{font-size:20px;font-weight:1000}.mode-button small{font-size:11px;font-weight:850}
+.mode-button.defense-tab[aria-pressed="true"]{background:linear-gradient(115deg,#14577d,#102b46);border-color:#66e7ff;color:#dffaff;box-shadow:0 0 15px #57cbff55}
+.mode-button.attack-tab[aria-pressed="true"]{background:linear-gradient(115deg,#804119,#452b22);border-color:#ffc466;color:#fff5d9;box-shadow:0 0 15px #ffab4d66}
+.mode-button:not([aria-pressed="true"]):hover{filter:brightness(1.3)}
+#defenseView .report{border:2px solid #62e3ff}
+#defenseView .report h2{color:#84e8ff}
+#attackView .report{border:2px solid #ffbd6a}
+#attackView .report h2{color:#ffcc84}
+.report textarea{min-height:174px;max-height:350px;font-size:12px;line-height:1.47;font-family:"Malgun Gothic","Noto Sans CJK KR",system-ui,sans-serif}
+.report-actions .copy{background:linear-gradient(130deg,#b9ff70,#65d694);color:#103725;border:1px solid #d3ffae;font-weight:1000}
+@media (min-width:1081px) and (max-height:850px){.mode-nav{margin-top:4px;padding:5px;gap:7px}.mode-button{min-height:45px;padding:5px 11px}.mode-button b{font-size:16px}.mode-button small{font-size:10px}.report textarea{min-height:130px;max-height:205px;font-size:11px;line-height:1.22}.report{margin-top:4px}}
+@media (max-width:620px){.mode-nav{gap:6px;padding:6px}.mode-button{min-height:66px;padding:7px 9px}.mode-button b{font-size:15px}.mode-button small{font-size:10px}.report textarea{min-height:230px;font-size:12px}}
+
+/* v43: target arrival recommendation and manual entry are mutually exclusive */
+:root{--utc-text:#78eaff;--kst-text:#ffd487}
+.target-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 2px 0}
+.target-mode-choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:48px;padding:7px 12px;border:2px solid #50677c;border-radius:9px;background:#132b3e;color:#b4c8d7;text-align:left}
+.target-mode-choice strong{font-size:14px;font-weight:1000}.target-mode-choice small{font-size:10px;font-weight:750}
+#targetModeRecommend[aria-pressed=true]{background:linear-gradient(110deg,#154c43,#164033);color:#dcffe9;border-color:#8bfcb3;box-shadow:inset 0 0 15px #4bffa427}
+#targetModeManual[aria-pressed=true]{background:linear-gradient(110deg,#324b78,#223a5b);color:#dff5ff;border-color:#85ceff;box-shadow:inset 0 0 15px #45bbff29}
+.target-mode-pane[hidden]{display:none!important}
+#attackRecommendPanel{background:linear-gradient(108deg,#153c3a,#173144);border-color:#5de5b1}
+#attackRecommendPanel .attack-target-head strong{color:#bfffdd}
+.rec-lead{margin:1px 0 6px;font-size:11px;color:#b7e1d7}
+.refresh-rec{padding:5px 8px!important;background:#174d43!important;border-color:#69dba5!important;color:#dfffee!important}
+.recommend-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.rec-option{display:flex;align-items:flex-start;flex-direction:column;gap:3px;border:1px solid #51778c;border-radius:8px;background:#102d3e;padding:7px 10px;min-width:0;color:#f0faff;text-align:left}
+.rec-option[aria-pressed=true]{border:2px solid #afff94;background:#174a47;box-shadow:inset 0 0 10px #b1ff8a25,0 0 9px #a4ffd734}
+.rec-option .rec-tag{font-size:10px;color:#d5f1e5;font-weight:900}
+.rec-option .utc-time{font-weight:1000;font-size:20px;white-space:nowrap}
+.rec-option .kst-time{font-weight:900;font-size:12px;white-space:nowrap}
+.rec-explain{font-size:10px;font-weight:850;color:#b2e2d1;margin-top:5px}
+.rec-empty{font-size:12px;color:#ffc2c9;padding:14px}
+.manual-explain{color:#b5d9e8;font-size:10px;margin-top:5px}
+#attackRecommendPanel .attack-target-head{margin-bottom:3px}
+#attackRecommendPanel .attack-target-head strong{font-size:13px}
+/* UTC is cyan; KST is gold. Time numerals never borrow the rally-card colors. */
+.utc-time,#utcClock,.clock.utc strong,.result.enemy-arrival strong,.defense-info .def-at,.attack-status #attackArrival,.attack-status #firstStart,.begin strong,.attack-arrival-line strong{color:var(--utc-text)!important;text-shadow:none}
+.kst-time,#kstClock,.clock.kst strong{color:var(--kst-text)!important;text-shadow:none}
+#utcDate,.clock.utc label,[data-zone-field=utc] label{color:var(--utc-text)!important}
+#kstDate,.clock.kst label,[data-zone-field=kst] label{color:var(--kst-text)!important}
+[data-zone-field=utc] input{color:var(--utc-text);border-color:#5195a4}
+[data-zone-field=kst] input{color:var(--kst-text);border-color:#ad8953}
+.defense-info .def-at.missed,.begin strong.missed{color:var(--utc-text)!important;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px}
+@media(max-width:720px){.target-mode-switch{gap:6px}.target-mode-choice{padding:7px}.target-mode-choice strong{font-size:12px}.recommend-options{gap:5px}.rec-option{padding:6px}.rec-option .utc-time{font-size:16px}.rec-option .kst-time{font-size:11px}}
+@media(max-width:420px){.recommend-options{grid-template-columns:1fr}.rec-option{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center}.rec-tag{grid-column:1/-1}.target-mode-choice small{font-size:9px}}
+@media(min-width:1081px) and (max-height:850px){.target-mode-switch{margin-top:4px;gap:6px}.target-mode-choice{min-height:39px;padding:4px 9px}.target-mode-choice strong{font-size:12px}.target-mode-choice small{font-size:9px}.rec-lead{font-size:10px;margin:0 0 4px}.rec-option{padding:4px 7px}.rec-option .utc-time{font-size:17px}.rec-option .kst-time{font-size:10px}.rec-explain{font-size:9px;margin-top:2px}}
+
+/* v44 color system: navy for defense, burgundy for attack. UTC cyan/KST gold stay consistent. */
+:root{--utc-text:#78eaff;--kst-text:#ffd487}
+body{transition:background-color .22s ease,background-image .22s ease}
+body[data-operation="defense"]{
+ --theme-bg:#0b1633;--theme-panel:#172b4b;--theme-card:#142541;--theme-line:#42658e;--theme-highlight:#8ac5f7;
+ background:radial-gradient(80% 600px at 15% -100px,#294775 0%,transparent 80%),linear-gradient(135deg,#0c1a38,#091228 65%,#080f24);
+}
+body[data-operation="attack"]{
+ --theme-bg:#27111f;--theme-panel:#3c1e30;--theme-card:#351b2a;--theme-line:#955772;--theme-highlight:#ffadbb;
+ background:radial-gradient(85% 600px at 20% -100px,#80344d 0%,transparent 75%),linear-gradient(135deg,#321623,#210e1a 68%,#180b17);
+}
+body[data-operation] .panel{background:linear-gradient(150deg,var(--theme-panel),var(--theme-bg));border-color:var(--theme-line)}
+body[data-operation] header{border-color:var(--theme-line)}
+body[data-operation] .mode-nav{border-color:var(--theme-line);background:var(--theme-bg)}
+body[data-operation] .mode-button:not([aria-pressed="true"]){background:var(--theme-card);border-color:var(--theme-line);color:#d6d8de}
+body[data-operation=defense] .mode-button.defense-tab[aria-pressed=true]{background:#284b77;border-color:#83d4ff;color:#f0faff;box-shadow:inset 0 0 12px #71adf71b}
+body[data-operation=attack] .mode-button.attack-tab[aria-pressed=true]{background:#714052;border-color:#ffb5c5;color:#fff1f4;box-shadow:inset 0 0 12px #ff879f25}
+body[data-operation=defense] #defenseView .hero,
+body[data-operation=defense] #defenseView .defense-section{background:linear-gradient(115deg,#192f52,#0f203c);border-color:#548fc7}
+body[data-operation=defense] #defenseView .defense-head{background:#213f66;border-color:#88bdf5}
+body[data-operation=defense] #defenseView .defense-head h2{color:#d7e9ff}
+body[data-operation=defense] #defenseView .defense-card{background:#102640;border-color:#45688e;border-left-color:#7bb8ee}
+body[data-operation=defense] #defenseView .defense-card[data-defense="2"]{background:#19283f;border-left-color:#a4b6ef}
+body[data-operation=defense] #defenseView .defense-info>div{background:#162c47;border-color:#426183}
+body[data-operation=defense] #defenseView .result{background:#142a49;border-color:#57769a}
+body[data-operation=defense] #defenseView .result.enemy-arrival{background:#25334f;border-color:#8097bd}
+body[data-operation=defense] #defenseView .enemy{background:#223452;border-color:#6c86aa}
+body[data-operation=defense] #defenseView .enemy label,body[data-operation=defense] #defenseView .enemy span{color:#d8e6ff}
+body[data-operation=defense] #defenseView .opponent-wait{background:#283855;border-color:#88a4d0}
+body[data-operation=defense] #defenseView .opponent-wait label,body[data-operation=defense] #defenseView .opponent-wait small{color:#e4edff}
+body[data-operation=defense] #defenseView .opponent-wait input{background:#172844;color:#fff;border-color:#809bc4}
+body[data-operation=defense] #defenseView .btn.start{background:linear-gradient(115deg,#b8dfff,#76b9f1);border-color:#ddedff;color:#132945;box-shadow:none}
+body[data-operation=attack] .attack-section{background:linear-gradient(120deg,#492337,#2b1423);border-color:#b86b88}
+body[data-operation=attack] .attack-head{background:#612d43;border-color:#eda4ba}
+body[data-operation=attack] .attack-head h2{color:#ffcedb}
+body[data-operation=attack] .tactical-legend{color:#ffbdcf}
+body[data-operation=attack] .attack-target{background:#371c2c;border-color:#925d75}
+body[data-operation=attack] #attackRecommendPanel{background:linear-gradient(100deg,#3e2538,#2b2036);border-color:#b06d96}
+body[data-operation=attack] #attackRecommendPanel .attack-target-head strong{color:#ffe6ee}
+body[data-operation=attack] .rec-option{background:#24182b;border-color:#8c5e7e}
+body[data-operation=attack] .rec-option[aria-pressed=true]{background:#56344a;border-color:#f7b6cb;box-shadow:none}
+body[data-operation=attack] #targetModeRecommend[aria-pressed=true],
+body[data-operation=attack] #targetModeManual[aria-pressed=true]{background:#6a3d53;border-color:#efadc2;color:#fff4f8;box-shadow:none}
+body[data-operation=attack] #attackManualPanel[data-zone=utc]{background:#342437;border-color:#78a6be;box-shadow:none}
+body[data-operation=attack] #attackManualPanel[data-zone=kst]{background:#4c2936;border-color:#d3a877;box-shadow:none}
+body[data-operation=attack] .zone-field{background:#2b1c2e;border-color:#815974}
+body[data-operation=attack] .zone-field[data-active=true]{background:#4b3047;border-color:#ba879f}
+body[data-operation=attack] .card{background:#271827;border-color:#6b4c66;border-top-color:var(--c)}
+body[data-operation=attack] .card-head{background:#321c31}
+body[data-operation=attack] .begin{background:#392539;border-top-color:#624257}
+body[data-operation=attack] .attack-arrival-line{background:#281d30;border-top-color:#593d51}
+body[data-operation=attack] .offset{background:#251a2b;border-color:#57384e}
+body[data-operation=attack] .attack-status>div{background:#321d2d;border-color:#895d73}
+body[data-operation=attack] .attack-status label{color:#f4c9d6}
+body[data-operation=attack] .btn.start{background:linear-gradient(125deg,#ffd1dd,#ee92ad);border-color:#ffdfe8;color:#421c2c;box-shadow:none}
+body[data-operation] .btn.stop{background:#392a3b;border-color:#a57990;color:#f8e2e9}
+body[data-operation] .report{border-color:var(--theme-line)!important}
+body[data-operation] .report textarea{background:var(--theme-bg);border-color:var(--theme-line)}
+body[data-operation=defense] #defenseView .report h2{color:#b7d9ff}
+body[data-operation=attack] #attackView .report h2{color:#ffb4cd}
+body[data-operation] .report-actions .copy{background:#dfe6f4;border-color:#dfe6f4;color:#183049}
+body[data-operation=attack] .report-actions .copy{background:#f6d4df;border-color:#f6d4df;color:#522639}
+/* one recommendation only; remove multi-column and use compact, readable time chip */
+.recommend-options{display:flex;flex-wrap:wrap;gap:6px}
+.rec-option{flex:1 1 300px;max-width:520px;min-height:56px}
+.rec-option .utc-time{font-size:22px}
+/* Attack START/STOP on same left edge as defense START */
+.attack-setup{display:block}
+.attack-target{width:100%;max-width:none}
+.attack-controls{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:6px 2px 6px}
+.attack-controls .btn{width:auto;min-height:36px}
+.attack-controls .btn.start{min-width:207px;font-size:16px}
+.attack-controls .btn.stop{min-width:91px}
+.attack-controls .attack-msg{flex:1 1 250px}
+.manual-entry-hint{display:inline-block;font-weight:1000;font-size:12px;color:#ffe6bf;background:#54384a;border:1px solid #b6889b;border-radius:7px;padding:5px 9px}
+.time-placeholder{display:inline;font-size:10px;font-weight:850;font-style:normal;color:#fff2d9;background:#603f51;border-radius:4px;padding:1px 5px;margin-left:4px}
+/* UTC & KST numbers remain unified despite operation theme */
+.utc-time,#utcClock,.clock.utc strong,.result.enemy-arrival strong,.defense-info .def-at,.attack-status #attackArrival,.attack-status #firstStart,.begin strong,.attack-arrival-line strong{color:var(--utc-text)!important}
+.kst-time,#kstClock,.clock.kst strong{color:var(--kst-text)!important}
+@media(max-width:620px){.attack-controls{flex-wrap:wrap}.attack-controls .btn.start{flex:1 1 55%;min-width:0}.attack-controls .btn.stop{flex:1 1 30%;min-width:0}.attack-controls .attack-msg{flex:1 1 100%}.manual-entry-hint{font-size:10px}.time-placeholder{display:block;margin:3px 0 0;max-width:max-content}}
+@media(min-width:1081px) and (max-height:850px){.attack-controls{margin:3px 1px}.attack-controls .btn{padding:5px 10px;min-height:32px}.attack-controls .btn.start{font-size:13px}.rec-option{min-height:45px;padding:4px 9px}}
+
+
+/* v45 visual upgrade: clearer top tabs and brighter START buttons */
+.mode-nav{padding:8px;gap:10px;background:linear-gradient(180deg,#0e2136,#09172a)}
+.mode-button{min-height:78px;border-width:3px;box-shadow:0 8px 18px #00000033;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease,border-color .12s ease}
+.mode-button b{font-size:21px;letter-spacing:-.02em}
+.mode-button small{font-size:11px;font-weight:900;opacity:.98}
+.mode-button.defense-tab{background:linear-gradient(135deg,#1a4477,#0f2847);border-color:#8fdcff;color:#eef9ff}
+.mode-button.defense-tab small{color:#d7efff}
+.mode-button.attack-tab{background:linear-gradient(135deg,#7d324a,#401624);border-color:#ffb7c7;color:#fff4f7}
+.mode-button.attack-tab small{color:#ffd9e3}
+.mode-button.defense-tab[aria-pressed="true"]{background:linear-gradient(135deg,#2660a2,#14365d);border-color:#c7f0ff;box-shadow:0 0 0 2px #e5f8ff inset,0 0 22px #73d5ff55;transform:translateY(-1px)}
+.mode-button.attack-tab[aria-pressed="true"]{background:linear-gradient(135deg,#a44364,#5b2236);border-color:#ffd3dd;box-shadow:0 0 0 2px #fff0f4 inset,0 0 22px #ff90b055;transform:translateY(-1px)}
+.mode-button:not([aria-pressed="true"]):hover{filter:brightness(1.08);transform:translateY(-1px)}
+#startBtn.btn.start{background:linear-gradient(135deg,#b3f1ff,#48c5ff)!important;border:2px solid #eefcff!important;color:#06253d!important;box-shadow:0 0 20px #6fddff66!important}
+#attackStartBtn.btn.start{background:linear-gradient(135deg,#ffe18d,#ff8e8e)!important;border:2px solid #fff3c7!important;color:#4a1a20!important;box-shadow:0 0 20px #ff999966!important}
+#startBtn.btn.start:hover,#attackStartBtn.btn.start:hover{filter:brightness(1.06)}
+@media(max-width:620px){.mode-button{min-height:70px}.mode-button b{font-size:17px}.mode-button small{font-size:10px}}
+
+
+/* v46: high-contrast black attack theme, strong START buttons, clear tri-language reports */
+body[data-operation="attack"]{
+ --theme-bg:#08090b;--theme-panel:#111419;--theme-card:#151920;--theme-line:#56616f;--theme-highlight:#ffdc69;
+ background:radial-gradient(85% 440px at 50% -160px,#292d34 0%,transparent 85%),linear-gradient(145deg,#090b0e,#030405 72%,#000);
+}
+body[data-operation="attack"] .panel{background:linear-gradient(150deg,#14181e,#080a0e);border-color:#47525d}
+body[data-operation="attack"] .mode-nav{background:#080a0d;border-color:#526272}
+body[data-operation="attack"] .attack-section{background:linear-gradient(135deg,#13171c,#07090c);border-color:#4f5969}
+body[data-operation="attack"] .attack-head{background:#1b222c;border-color:#7c8a9d}
+body[data-operation="attack"] .attack-head h2{color:#f2f6fc}
+body[data-operation="attack"] .tactical-legend{color:#d6dfeb}
+body[data-operation="attack"] .attack-target,
+body[data-operation="attack"] #attackRecommendPanel,
+body[data-operation="attack"] #attackManualPanel{background:linear-gradient(110deg,#191d23,#0e1116);border-color:#576472;box-shadow:none}
+body[data-operation="attack"] #attackRecommendPanel .attack-target-head strong{color:#f5f8ff}
+body[data-operation="attack"] .rec-option{background:#151b21;border-color:#7b8c98}
+body[data-operation="attack"] .rec-option[aria-pressed=true]{background:#24333b;border:2px solid #f9d77d;box-shadow:0 0 10px #ffdb6740}
+body[data-operation="attack"] #targetModeRecommend[aria-pressed=true],
+body[data-operation="attack"] #targetModeManual[aria-pressed=true]{background:#26333d;border-color:#e4d391;color:#fff;box-shadow:none}
+body[data-operation="attack"] .zone-field{background:#131821;border-color:#617283}
+body[data-operation="attack"] .zone-field[data-active=true]{background:#1c2733;border-color:#7ba8be}
+body[data-operation="attack"] .card{background:#11161c;border-color:#465360;border-top-color:var(--c)}
+body[data-operation="attack"] .card-head{background:#1a222a}
+body[data-operation="attack"] .begin{background:#141e25;border-color:#374753}
+body[data-operation="attack"] .attack-arrival-line{background:#13191e;border-color:#34434f}
+body[data-operation="attack"] .offset{background:#0c1218;border-color:#354450}
+body[data-operation="attack"] .attack-status>div{background:#171c22;border-color:#546473}
+body[data-operation="attack"] .attack-status label{color:#cbd9e7}
+body[data-operation="attack"] .report{background:#10151b;border-color:#52616e!important}
+body[data-operation="attack"] .report textarea{background:#070b0e;border-color:#576f7c;color:#f5fbff}
+body[data-operation="attack"] #attackView .report h2{color:#ffdc7d}
+body[data-operation="attack"] .opponent-wait,body[data-operation="attack"] .rally-input{background:#162025;border-color:#688093}
+body[data-operation="attack"] .rally-input input{background:#080e15;color:#d1ffb2}
+.mode-button b{font-size:clamp(22px,2.05vw,28px)!important;font-weight:1000;line-height:1.12}
+.mode-button{min-height:78px}
+.mode-button.attack-tab{background:linear-gradient(135deg,#252a32,#101318);border-color:#e9c86c;color:#fff7e2}
+.mode-button.attack-tab small{color:#e9e1c8}
+.mode-button.attack-tab[aria-pressed="true"],body[data-operation="attack"] .mode-button.attack-tab[aria-pressed="true"]{
+ background:linear-gradient(135deg,#4d4e40,#252a26);border-color:#ffeb97;color:#fff5d0;box-shadow:0 0 0 2px #fef5c8 inset,0 0 22px #e4c46c55
+}
+body[data-operation="attack"] .mode-button.defense-tab:not([aria-pressed="true"]){background:linear-gradient(135deg,#15314d,#0b2034);color:#d7edff;border-color:#78aeda}
+#startBtn.btn.start{min-height:53px;min-width:240px;padding:10px 18px!important;font-size:21px!important;font-weight:1000;background:linear-gradient(130deg,#e7ff84,#92f24a)!important;border:3px solid #f6ffbe!important;color:#1a3514!important;box-shadow:0 0 22px #b8ff5566,inset 0 1px #fff9!important;letter-spacing:.03em}
+#attackStartBtn.btn.start{min-height:53px;min-width:240px;padding:10px 18px!important;font-size:21px!important;font-weight:1000;background:linear-gradient(130deg,#fff7a5,#ffc82e)!important;border:3px solid #fffad1!important;color:#322400!important;box-shadow:0 0 24px #ffd3417c,inset 0 1px #fff9!important;letter-spacing:.03em}
+#startBtn.btn.start:focus-visible,#attackStartBtn.btn.start:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.report-top h2{font-size:17px}
+.report textarea{font-size:13px;line-height:1.5;letter-spacing:.01em;padding:10px 13px;min-height:175px;border-width:2px}
+.report-actions .copy{font-weight:1000;border-width:2px}
+.rec-first{font-size:12px;color:#bdf5e1;font-weight:1000;white-space:nowrap}
+.rec-tag{letter-spacing:.02em}
+.rally-zero-hint{display:inline-block;color:#e8ffbc;font-size:11px;white-space:nowrap;margin-left:4px;font-weight:900}
+@media(max-width:620px){.mode-button b{font-size:18px!important}.mode-button{min-height:69px}#startBtn.btn.start,#attackStartBtn.btn.start{min-width:0;min-height:51px;font-size:18px!important}.rec-first{white-space:normal;font-size:11px}}
+@media(min-width:1081px) and (max-height:850px){.mode-button{min-height:53px;padding:5px 12px}.mode-button b{font-size:21px!important}.mode-button small{font-size:10px}.report textarea{min-height:116px;max-height:195px;font-size:11px;line-height:1.26;padding:6px 9px}#startBtn.btn.start,#attackStartBtn.btn.start{min-height:39px;padding:4px 10px!important;font-size:17px!important}.rec-first{font-size:10px}}
+
+
+/* v48: three independent attack modes, with a dedicated immediate-dispatch pane */
+.target-choice-hint{margin:8px 2px 0;padding:6px 12px;border-left:4px solid #ffe381;background:#172029;border-radius:6px;color:#ffebad;font-size:13px;font-weight:1000}
+.target-mode-switch{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.target-mode-choice{min-width:0;min-height:54px}
+.target-mode-choice strong{font-size:15px}
+#targetModeEmergency{background:linear-gradient(115deg,#4a202b,#2b171f);border-color:#e27c96;color:#fff2f5}
+body[data-operation=attack] #targetModeEmergency[aria-pressed=true]{background:linear-gradient(115deg,#b44865,#70273e);border-color:#ffb7c8;color:#fff8f9;box-shadow:inset 0 0 10px #ffadb835}
+body[data-operation=attack] #attackEmergencyPanel{background:linear-gradient(108deg,#26161e,#111319);border:2px solid #ff829c;box-shadow:inset 0 0 24px #ff497719}
+.emergency-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#ffe4eb;font-weight:1000}
+.emergency-head strong{font-size:15px}.emergency-head small{font-size:11px;color:#ffbfcf}
+.emergency-summary{display:grid;grid-template-columns:1fr 1.2fr .8fr;gap:8px;margin:8px 0 0}
+.emergency-summary>div{display:flex;flex-direction:column;gap:3px;background:#111b23;border:1px solid #6b4856;border-radius:8px;padding:6px 10px;min-width:0}
+.emergency-summary label{color:#d7c6ce;font-size:10px;font-weight:850}
+.emergency-summary strong{font-size:19px;color:#fff2f5;font-weight:1000;white-space:nowrap}
+.emergency-summary small{font-size:9px;color:#bdd9e0}
+.emergency-instructions{margin:6px 0 0;color:#d9c1cb;font-size:11px;line-height:1.4}
+.emergency-instructions b{color:#ffe17d}
+.attack-controls[data-emergency=true] #attackStartBtn{background:linear-gradient(130deg,#ffe083,#ff8a79)!important;border-color:#fff1c4!important;color:#531c1d!important;box-shadow:0 0 20px #ff816f80!important}
+@media(max-width:680px){.target-mode-switch{grid-template-columns:1fr;gap:5px}.target-mode-choice{min-height:46px}.emergency-summary{grid-template-columns:1fr 1fr}.emergency-summary>div:first-child{grid-column:1/-1}.emergency-summary strong{font-size:17px}}
+@media(min-width:1081px) and (max-height:850px){.target-choice-hint{margin-top:4px;padding:3px 8px;font-size:11px}.target-mode-switch{margin-top:3px;gap:5px}.target-mode-choice{min-height:43px;padding:4px 8px}.target-mode-choice strong{font-size:12px}.target-mode-choice small{font-size:9px}.emergency-summary{margin-top:4px;gap:5px}.emergency-summary>div{padding:3px 7px}.emergency-summary strong{font-size:16px}.emergency-instructions{margin-top:3px;font-size:10px}}
+
+/* v50: automatic departure at the closest next UTC minute :00 in 00초 집결 mode */
+.departure-minute-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0d1d29;border:2px solid #f6c85d;border-radius:9px;padding:9px 11px;margin:7px 0}
+.departure-minute-row .next-depart-label{font-size:13px;font-weight:1000;color:#ffe59c;white-space:nowrap}
+.departure-minute-row #attackMinuteSummary{font-size:23px;color:var(--utc-text);font-weight:1000;line-height:1.25;flex:1 1 260px;letter-spacing:.02em}
+body[data-operation=attack] .departure-minute-row{background:#111820;border-color:#f3d07e}
+@media(max-width:650px){.departure-minute-row{padding:7px;gap:6px}.departure-minute-row .next-depart-label{width:100%}.departure-minute-row #attackMinuteSummary{flex:1 1 100%;font-size:19px}}
+@media(min-width:1081px) and (max-height:850px){.departure-minute-row{margin:3px 0;padding:4px 8px;gap:7px}.departure-minute-row .next-depart-label{font-size:12px}.departure-minute-row #attackMinuteSummary{font-size:19px}}
+
+/* v51: four independent defensive rally lanes, responsive 2x2 on PC */
+.defense-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.defense-card[data-defense="3"]{border-color:#2b9e83;border-left-color:#56e1bb;background:#092d35}
+.defense-card[data-defense="3"] .defense-top>strong{color:#9af1db}
+.defense-card[data-defense="4"]{border-color:#b784af;border-left-color:#e4a7de;background:#29213b}
+.defense-card[data-defense="4"] .defense-top>strong{color:#f6c6ed}
+.defense-card{display:flex;flex-direction:column;justify-content:space-between}
+.defense-date{line-height:1.3}
+@media(max-width:680px){.defense-grid{grid-template-columns:1fr}}
+
+/* v52: show/hide defense lanes without losing saved march durations */
+.defense-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid #396f93;background:#071f33;padding:8px 10px;border-radius:9px;margin-top:7px}
+.defense-select-title{color:#bbebff;font-weight:950;font-size:12px;white-space:nowrap}
+.defense-select-chips{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 300px}
+.defense-choice{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#162c40;border:1px solid #4a7b96;border-radius:8px;padding:7px 10px;color:#9bb8ca;font-size:12px;font-weight:900;cursor:pointer;user-select:none;transition:background .12s,border-color .12s}
+.defense-choice:has(input:checked){background:#176182;color:#edffff;border-color:#85e7fc;box-shadow:inset 0 0 9px #72dfff1b}
+.defense-choice input{width:17px;height:17px;margin:0;accent-color:#72e6fb;cursor:pointer}
+.defense-select-count{font-weight:950;color:#ccfa8e;font-size:12px;white-space:nowrap}
+.defense-empty{text-align:center;padding:16px;border:1px dashed #5991b3;background:#0e2b40;color:#b5dcf2;border-radius:9px;margin-top:7px;font-size:12px;font-weight:900}
+.defense-card[hidden],.defense-empty[hidden]{display:none!important}
+.report-languages{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:5px}
+.lang-standard{color:#d7eaff;font-size:11px;font-weight:850}
+.taiwan-choice{display:inline-flex;align-items:center;gap:6px;border:1px solid #5a7991;background:#132b42;padding:5px 10px;border-radius:7px;color:#b9d4e5;font-size:11px;font-weight:900;cursor:pointer;user-select:none}
+.taiwan-choice:has(input:checked){background:#274e42;border-color:#9ff3bc;color:#e6ffe9}
+.taiwan-choice input{margin:0;accent-color:#a6f3b3;width:16px;height:16px}
+@media(max-width:680px){.defense-select{padding:7px;gap:5px}.defense-select-title{width:100%}.defense-select-chips{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.defense-choice{padding:8px 3px;font-size:11px;gap:4px}.defense-select-count{font-size:11px}}
+@media(max-width:370px){.defense-select-chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1081px) and (max-height:850px){.defense-select{margin-top:3px;padding:3px 8px}.defense-choice{padding:3px 7px}.report-languages{padding-top:2px}.taiwan-choice{padding:2px 7px}}
+/* v54: WOS-chat friendly compact reports and language-by-language copy */
+.report-actions{align-items:center;gap:5px}
+.report-actions .copy-lang{font-size:12px;padding:7px 10px;flex:0 0 auto;min-width:99px}
+.report-actions .copy-lang.eng{background:#0d4876;border-color:#62bbf6;color:#e4f6ff}
+.report-actions .copy-lang.tw{background:#285542;border-color:#79dda4;color:#eafff2}
+.report-actions .copy-lang[hidden]{display:none!important}
+.report textarea{letter-spacing:0;word-spacing:normal;line-height:1.55;tab-size:2}
+.report-help .chat-tip{color:#ffe2a2;font-weight:850}
+@media(max-width:680px){.report-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.report-actions .copy-lang{min-width:0;width:100%}.report-actions .refresh-report{grid-column:1/-1}}
+/* v55: one-line-per-wave reports for WOS chat, four copy modes */
+.report-actions .copy-lang.both{background:#5a3589;border:1px solid #c3a3ff;color:#f2eaff;font-weight:900}
+.report-actions .copy-lang.both:hover{filter:brightness(1.17)}
+.report textarea{white-space:pre;line-height:1.38;letter-spacing:0!important;word-spacing:0!important;font-variant-numeric:tabular-nums}
+@media(max-width:680px){.report-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.report-actions .copy-lang.both{min-width:0;width:100%}}
+
+/* v58: WOS clock offset, independently controlled from genuine KST. */
+.wos-adjust{flex:1 1 100%;display:flex;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:wrap;padding:7px 10px 4px;border-top:1px solid #33556b}
+.wos-adjust-title{font-weight:950;color:#c4f1ff;font-size:12px;margin-right:8px}
+.wos-adjust-title small{font-weight:650;color:#9ebfce;font-size:10px;margin-left:6px}
+.wos-step{border-color:#6ccfee;background:#144765;color:#e4f8ff;font-size:12px;min-width:56px}
+.wos-offset{color:#d9ff92;border:1px solid #8abb65;border-radius:7px;background:#153c2c;padding:6px 9px;font-weight:950;font-size:14px;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+.wos-reset{border-color:#9aabc3;background:#213448}
+@media(max-width:620px){.wos-adjust{justify-content:center;gap:5px;padding:8px 3px 4px}.wos-adjust-title{flex:1 1 100%;text-align:center;margin:0;font-size:12px}.wos-adjust-title small{display:block;margin:3px 0 0}.wos-step{min-width:50px;padding:6px 5px}.wos-offset{padding:5px;min-width:70px}.wos-reset{padding:6px 6px}}
+/* v57: clock synchronization status stays visible on phone */
+.sync-status{max-width:206px;line-height:1.3;white-space:normal;font-size:10px;text-align:center}
+.google-ntp-guide{color:#b8e8ff;text-underline-offset:2px;white-space:nowrap}
+@media(max-width:620px){.sync-controls{width:100%;justify-content:space-between}.sync-status{display:block!important;max-width:calc(100% - 105px);text-align:left;font-size:10px}.clock.kst strong{font-size:21px}}
+/* v67 mobile: adjustment buttons in two even rows, compact floating badges that never overlap */
+@media(max-width:620px){
+ #waitAdjust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;justify-items:stretch}
+ #waitAdjust .wos-adjust-title{grid-column:1/-1}
+ #waitAdjust .wos-offset{grid-column:1/-1;order:1;justify-self:center;min-width:120px}
+ #waitAdjust .wos-step{order:2;min-width:0;width:100%}
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ /* v68: lifted clear of the rounded screen corners and the iPhone home bar; larger tap area */
+ #soundBtn,#liveState{bottom:calc(32px + env(safe-area-inset-bottom,0px))!important;max-width:calc(50vw - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #soundBtn{left:16px!important;padding:11px 14px!important;font-size:13px!important}
+ #liveState{right:16px!important;padding:6px 10px!important;font-size:11px!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="panel">
+ <div class="brand"><h1>브이원_<em>V.ONE</em> 상대 집결 대응 타임라인</h1><small>수성 / 공성 단독 화면 · 긴급출동 지원 · 다음 UTC 정각 자동 출발 · v58.0</small></div>
+ <div class="clocks"><div class="clock utc"><label>🌐 WOS 기준 UTC</label><strong id="utcClock">--:--:--</strong><small id="utcDate">--</small></div><div class="clock kst"><label>🇰🇷 한국 KST</label><strong id="kstClock">--:--:--</strong><small id="kstDate">--</small></div></div>
+ <div class="sync-controls" style="display:flex;align-items:center;gap:6px"><span id="syncState" class="sync-status" role="status" aria-live="polite">UTC 보정 확인 중 · 60초 자동</span><button class="tiny" id="syncBtn" type="button" title="60초 자동 동기화와 별도로 즉시 다시 보정합니다">↻ 시계 보정</button></div>
+ <div class="wos-adjust" role="group" aria-label="WOS 게임 시간 미세 보정">
+  <span class="wos-adjust-title">🎯 WOS 게임 시계 맞추기 <small>1초 차이일 때만 조정 · 인터넷 UTC 보정과 별개</small></span>
+  <button class="tiny wos-step" type="button" id="wosMinus1" aria-label="WOS 시계를 1초 늦추기">−1초</button>
+  <button class="tiny wos-step" type="button" id="wosMinus01" aria-label="WOS 시계를 0.1초 늦추기">−0.1초</button>
+  <output class="wos-offset" id="wosOffsetValue" aria-label="현재 WOS 시간 보정량">+0.0초</output>
+  <button class="tiny wos-step" type="button" id="wosPlus01" aria-label="WOS 시계를 0.1초 앞당기기">+0.1초</button>
+  <button class="tiny wos-step" type="button" id="wosPlus1" aria-label="WOS 시계를 1초 앞당기기">+1초</button>
+  <button class="tiny wos-reset" type="button" id="wosReset" title="WOS 보정 0초로 되돌리기">초기화</button>
+ </div>
+</header>
+<nav class="mode-nav panel" aria-label="작전 유형 선택">
+ <button id="defenseTab" type="button" class="mode-button defense-tab" aria-pressed="true" aria-controls="defenseView"><b>🛡 1. 수성 · 방어</b><small>상대 솔라 도착 · 1~4열 선택 대응</small></button>
+ <button id="attackTab" type="button" class="mode-button attack-tab" aria-pressed="false" aria-controls="attackView"><b>⚔ 2. 공성 · 공격</b><small>6명 집결 · 목표 동시 도착 UTC / KST</small></button>
+</nav>
+<div id="defenseView" class="mode-view" aria-label="수성 전용 화면">
+<section class="panel hero" aria-label="수성 방어 상대 집결 설정">
+ <div class="hero-title"><strong>🛡 수성 · 방어 작전 기준 · 상대 집결대장 솔라 도착 UTC</strong><small>상대 집결 잔여시간과 행군시간 입력 → 정확한 잔여시간일 때 방어 START</small></div>
+ <div class="setup"><div class="enemy"><label for="enemyMin">상대 집결대장 행군시간</label><input id="enemyMin" inputmode="numeric" maxlength="3" aria-label="상대 행군 분"><span>분</span><input id="enemySec" inputmode="numeric" maxlength="2" aria-label="상대 행군 초"><span>초</span></div><div class="opponent-wait"><label for="waitMin">상대 집결 잔여</label><input id="waitMin" inputmode="numeric" maxlength="3" aria-label="상대 잔여 분"><small>분</small><input id="waitSec" inputmode="numeric" maxlength="2" aria-label="상대 잔여 초"><small>초</small></div></div>
+ <div class="wos-adjust" id="waitAdjust"><span class="wos-adjust-title">⏱ 상대 집결 잔여 미세 조정<small>진행 중에도 STOP 없이 도착 시각에 바로 반영</small></span><button class="tiny wos-step" type="button" id="waitMinus10" aria-label="상대 집결 잔여시간 10초 줄이기">−10초</button><button class="tiny wos-step" type="button" id="waitMinus1" aria-label="상대 집결 잔여시간 1초 줄이기">−1초</button><button class="tiny wos-step" type="button" id="waitMinus01" aria-label="상대 집결 잔여시간 0.1초 줄이기">−0.1초</button><output class="wos-offset" id="waitFineValue" aria-label="현재 상대 집결 잔여시간 설정">--:--.-</output><button class="tiny wos-step" type="button" id="waitPlus01" aria-label="상대 집결 잔여시간 0.1초 늘리기">+0.1초</button><button class="tiny wos-step" type="button" id="waitPlus1" aria-label="상대 집결 잔여시간 1초 늘리기">+1초</button><button class="tiny wos-step" type="button" id="waitPlus10" aria-label="상대 집결 잔여시간 10초 늘리기">+10초</button></div>
+ <div class="controls"><button type="button" id="startBtn" class="btn start">▶ 수성 START</button><button type="button" id="stopBtn" class="btn stop">⏹ 수성 STOP</button><span class="msg" id="message" role="status">수성은 상대 집결 잔여시간을 기준으로 독립 실행합니다.</span></div>
+ <div class="results defense-results"><div class="result enemy-arrival"><label>🎯 상대 집결대장 솔라 도착 UTC</label><strong class="utc-time" id="enemyArrival">--:--:--</strong><small id="enemyArrivalDate">수성 START 후 계산</small></div><div class="result count-target"><label>🔴 수성 솔라 도착 카운트 · 20초 전 빨간 점멸</label><strong id="arrivalCount">--:--:--</strong><small id="arrivalHint">수성 목표 도착만 표시 · 공성과 독립</small></div></div>
+</section>
+<section class="defense-section panel" aria-label="수성 방어 작전">
+ <div class="tactical-head defense-head"><div><h2>🛡 1. 수성 · 방어</h2><small>선택한 집결원만 상대 솔라 도착 UTC에 맞춰 단독 행군 · 1~4열 개별 카운트</small></div><span class="tactical-legend">방어 · NAVY</span></div>
+ <div class="defense-select" role="group" aria-label="수성 집결원 1열부터 4열 선택">
+  <span class="defense-select-title">☑ 표시할 집결원 선택</span>
+  <div class="defense-select-chips">
+   <label class="defense-choice"><input type="checkbox" data-def-select="0" checked><span>1열</span></label>
+   <label class="defense-choice"><input type="checkbox" data-def-select="1" checked><span>2열</span></label>
+   <label class="defense-choice"><input type="checkbox" data-def-select="2" checked><span>3열</span></label>
+   <label class="defense-choice"><input type="checkbox" data-def-select="3" checked><span>4열</span></label>
+  </div>
+  <span class="defense-select-count" id="defenseSelectedCount" aria-live="polite">4 / 4열 활성</span>
+ </div>
+ <div class="defense-empty" id="defenseEmpty" hidden>선택한 집결원이 없습니다. 위에서 1열~4열을 체크하세요.</div>
+ <div class="defense-grid">
+  <article class="defense-card" data-defense="1"><div class="defense-top"><strong>1열 집결원</strong><label>행군시간 <input id="soloMin" inputmode="numeric" maxlength="3" aria-label="수성 1열 행군 분"><small>분</small><input id="soloSec" inputmode="numeric" maxlength="2" aria-label="수성 1열 행군 초"><small>초</small></label></div><div class="defense-info"><div><small>🚩 출발 UTC</small><strong class="def-at utc-time" id="soloStart">--:--:--</strong></div><div><small>🎯 솔라 도착 UTC</small><strong class="def-at utc-time" id="soloArrival">--:--:--</strong></div><div><small>출발 10초 카운트</small><strong class="def-count" id="soloCount">대기</strong></div></div><small class="defense-date" id="soloStartDate">상대 도착 UTC에서 1열 행군시간 차감</small></article>
+  <article class="defense-card" data-defense="2"><div class="defense-top"><strong>2열 집결원</strong><label>행군시간 <input id="def2Min" inputmode="numeric" maxlength="3" aria-label="수성 2열 행군 분"><small>분</small><input id="def2Sec" inputmode="numeric" maxlength="2" aria-label="수성 2열 행군 초"><small>초</small></label></div><div class="defense-info"><div><small>🚩 출발 UTC</small><strong class="def-at utc-time" id="def2Start">--:--:--</strong></div><div><small>🎯 솔라 도착 UTC</small><strong class="def-at utc-time" id="def2Arrival">--:--:--</strong></div><div><small>출발 10초 카운트</small><strong class="def-count" id="def2Count">대기</strong></div></div><small class="defense-date" id="def2StartDate">상대 도착 UTC에서 2열 행군시간 차감</small></article>
+  <article class="defense-card" data-defense="3"><div class="defense-top"><strong>3열 집결원</strong><label>행군시간 <input id="def3Min" inputmode="numeric" maxlength="3" aria-label="수성 3열 행군 분"><small>분</small><input id="def3Sec" inputmode="numeric" maxlength="2" aria-label="수성 3열 행군 초"><small>초</small></label></div><div class="defense-info"><div><small>🚩 출발 UTC</small><strong class="def-at utc-time" id="def3Start">--:--:--</strong></div><div><small>🎯 솔라 도착 UTC</small><strong class="def-at utc-time" id="def3Arrival">--:--:--</strong></div><div><small>출발 10초 카운트</small><strong class="def-count" id="def3Count">대기</strong></div></div><small class="defense-date" id="def3StartDate">상대 도착 UTC에서 3열 행군시간 차감</small></article>
+  <article class="defense-card" data-defense="4"><div class="defense-top"><strong>4열 집결원</strong><label>행군시간 <input id="def4Min" inputmode="numeric" maxlength="3" aria-label="수성 4열 행군 분"><small>분</small><input id="def4Sec" inputmode="numeric" maxlength="2" aria-label="수성 4열 행군 초"><small>초</small></label></div><div class="defense-info"><div><small>🚩 출발 UTC</small><strong class="def-at utc-time" id="def4Start">--:--:--</strong></div><div><small>🎯 솔라 도착 UTC</small><strong class="def-at utc-time" id="def4Arrival">--:--:--</strong></div><div><small>출발 10초 카운트</small><strong class="def-count" id="def4Count">대기</strong></div></div><small class="defense-date" id="def4StartDate">상대 도착 UTC에서 4열 행군시간 차감</small></article>
+ </div>
+</section>
+<section class="panel report" id="defenseReport" aria-label="수성 다국어 채팅 리포트">
+ <div class="report-top"><div><h2>📋 3. 수성 · 방어 작전 리포트</h2><small>집결원 1줄 요약 · WOS 채팅 줄바꿈 최소화</small></div>
+ <div class="report-languages"><span class="lang-standard">🇰🇷 한국어 + 🇬🇧 English (기본)</span><label class="taiwan-choice"><input type="checkbox" data-include-taiwan>🇹🇼 대만어 번역 추가</label></div><div class="report-actions"><button type="button" class="btn copy copy-lang" id="copyBtn">한국어 복사</button><button type="button" class="btn copy-lang eng" id="copyEnBtn">English 복사</button><button type="button" class="btn copy-lang tw" id="copyZhBtn" hidden>대만어 복사</button><button type="button" class="btn copy-lang both" id="copyBothBtn">한국어+영어 복사</button><button type="button" class="btn refresh-report" id="refreshReport">↻ 리포트 갱신</button></div></div>
+ <textarea id="reportText" aria-label="한국어 영어 대만 번체중문 수성 작전 리포트" spellcheck="false" placeholder="수성 START 후 한국어·영어 리포트가 자동 생성됩니다."></textarea>
+ <div class="report-help"><span class="chat-tip">출발 UTC는 분·초만 표기합니다. 각 집결원 1줄로 복사 · 한영 복사는 압축 병기됩니다.</span><span class="copy-state" id="copyState" role="status"></span></div>
+</section>
+</div>
+<div id="attackView" class="mode-view" aria-label="공성 전용 화면" hidden>
+<section class="attack-section" aria-label="공성 공격 작전"><div class="tactical-head attack-head"><div><h2>⚔ 2. 공성 · 공격</h2><small>V35 방식 · 6개 집결장 개별 참여 · 별도 목표 도착시간 · 집결 시작 UTC 및 도착 UTC</small></div><div class="rally-box"><label for="rallyMin">공성 집결 대기시간 <small class="rally-zero-hint">기본 00:00</small></label><div class="rally-input"><input id="rallyMin" inputmode="numeric" maxlength="2" aria-label="공성 집결 분"><small>분</small><input id="rallySec" inputmode="numeric" maxlength="2" aria-label="공성 집결 초"><small>초</small></div></div></div>
+ <div class="target-choice-hint" id="targetChoiceHint">⚔ 공성 작전 방식을 선택하세요!</div>
+ <div class="target-mode-switch" role="group" aria-label="공성 목표 도착시간 설정 방식">
+  <button id="targetModeRecommend" class="target-mode-choice" type="button" aria-pressed="false" aria-controls="attackRecommendPanel"><strong>⏱ 00초 집결</strong><small>WOS UTC 다음 분 00초 출발 · 도착 자동 계산</small></button>
+  <button id="targetModeManual" class="target-mode-choice" type="button" aria-pressed="false" aria-controls="attackManualPanel"><strong>✎ 도착 시간 입력</strong><small>UTC 또는 KST 날짜·시간·초 직접 지정</small></button>
+  <button id="targetModeEmergency" class="target-mode-choice" type="button" aria-pressed="false" aria-controls="attackEmergencyPanel"><strong>🚨 긴급출동</strong><small>목표시간 없이 START 즉시 계산</small></button>
+ </div>
+ <div class="attack-setup">
+  <div class="attack-target target-mode-pane" id="attackRecommendPanel" data-zone="utc" hidden>
+   <div class="attack-target-head"><strong>⏱ 00초 집결 · 다음 분 출발 UTC</strong><button type="button" id="attackRecommend" class="btn refresh-rec">↻ 추천 갱신</button></div>
+   <p class="rec-lead">WOS 기준 UTC에서 <b>가장 가까운 다음 분 00초</b>에 첫 집결장이 출발합니다. 참여자 행군시간과 집결 대기시간을 더해 도착 UTC를 자동 계산합니다.</p>
+   <div class="departure-minute-row"><span class="next-depart-label">🕒 가장 가까운 출발 UTC</span><strong id="attackMinuteSummary" class="utc-time" role="status">다음 분 :00초 계산 중</strong></div>
+   <div id="recommendOptions" class="recommend-options" role="group" aria-label="00초 집결 목표 도착 UTC 선택"></div>
+   <div class="rec-explain" id="recHint" role="status">다음 UTC 분의 00초를 첫 집결 시작으로 잡고 6명 동시 도착을 자동 계산합니다.</div>
+  </div>
+  <div class="attack-target target-mode-pane emergency-target" id="attackEmergencyPanel" hidden>
+   <div class="emergency-head"><strong>🚨 긴급출동 · 즉시 집결 시작</strong><small>도착시간 입력 없이 실행</small></div>
+   <div class="emergency-summary">
+    <div><label>🚩 첫 집결 시작</label><strong id="emergencyFirst">START 즉시</strong></div>
+    <div><label>🎯 예상 공통 도착 UTC</label><strong class="utc-time" id="emergencyEta">--:--:--</strong><small id="emergencyEtaDate">START 누르는 시각 기준</small></div>
+    <div><label>👥 참여 인원</label><strong id="emergencyPeople">-- / 6명</strong></div>
+   </div>
+   <p class="emergency-instructions">START를 누르는 순간 <b>가장 긴 행군시간의 집결장이 즉시 시작</b>합니다. 나머지 집결장은 행군시간 차이만큼 뒤에 시작하여 모두 같은 UTC에 도착하도록 계산됩니다. 집결 대기시간도 반영합니다.</p>
+  </div>
+  <div class="attack-target target-mode-pane" id="attackManualPanel" data-zone="utc" hidden>
+   <div class="attack-target-head"><strong>✎ 도착 시간 입력</strong><span class="manual-entry-hint">⏱ 시간 입력 하세요!</span><div class="zone-buttons"><button type="button" data-zone-btn="utc" aria-pressed="true">🌐 UTC 입력</button><button type="button" data-zone-btn="kst" aria-pressed="false">🇰🇷 KST 입력</button></div></div>
+   <div class="zone-pairs"><div class="zone-field" data-zone-field="utc" data-active="true"><label for="attackUtcTime">목표 도착 UTC <em class="time-placeholder">시간 입력 하세요!</em></label><div class="time-fields"><input type="date" id="attackUtcDate" aria-label="공성 목표 UTC 날짜"><input type="time" step="1" id="attackUtcTime" placeholder="시간 입력 하세요!" aria-label="공성 목표 UTC 시간 초까지"></div></div><div class="zone-field" data-zone-field="kst" data-active="false"><label for="attackKstTime">목표 도착 KST (한국시간) <em class="time-placeholder">시간 입력 하세요!</em></label><div class="time-fields"><input type="date" id="attackKstDate" aria-label="공성 목표 KST 날짜"><input type="time" step="1" id="attackKstTime" placeholder="시간 입력 하세요!" aria-label="공성 목표 KST 시간 초까지"></div></div></div>
+   <div class="manual-explain">선택한 시간대를 기준으로 입력하면 다른 시간대로 자동 변환됩니다.</div>
+  </div>
+ </div>
+ <div class="attack-controls" id="attackControls"><button type="button" id="attackStartBtn" class="btn start">▶ 공성 START</button><button type="button" id="attackStopBtn" class="btn stop">⏹ 공성 STOP</button><div id="attackMessage" class="attack-msg" role="status">공성 목표시간 선택 후 START</div></div>
+ <div class="attack-status"><div><label>🎯 공성 6명 공통 도착 UTC</label><strong class="utc-time" id="attackArrival">--:--:--</strong><small id="attackArrivalDate">참여 집결장만 동시 도착</small></div><div><label>🚩 공성 첫 집결 시작 UTC</label><strong class="utc-time" id="firstStart">--:--:--</strong><small id="firstStartName">최장 행군시간 기준</small></div><div><label>🔴 공성 도착까지 · 20초 경고</label><strong id="atkCountdown">--:--:--</strong><small id="atkCountdownHint">수성 카운터와 별도 작동</small></div></div>
+ <main class="cards" id="cards" aria-label="공성 공격 집결장 목록"></main>
+</section>
+
+
+<section class="panel report attack-report" id="attackReport" aria-label="공성 다국어 채팅 리포트">
+ <div class="report-top"><div><h2>📋 3. 공성 · 공격 작전 리포트</h2><small>채팅용 언어별 복사 · 한영 병기 지원</small></div>
+ <div class="report-languages"><span class="lang-standard">🇰🇷 한국어 + 🇬🇧 English (기본)</span><label class="taiwan-choice"><input type="checkbox" data-include-taiwan>🇹🇼 대만어 번역 추가</label></div><div class="report-actions"><button type="button" class="btn copy copy-lang" id="attackCopyBtn">한국어 복사</button><button type="button" class="btn copy-lang eng" id="attackCopyEnBtn">English 복사</button><button type="button" class="btn copy-lang tw" id="attackCopyZhBtn" hidden>대만어 복사</button><button type="button" class="btn copy-lang both" id="attackCopyBothBtn">한국어+영어 복사</button><button type="button" class="btn refresh-report" id="attackRefreshReport">↻ 리포트 갱신</button></div></div>
+ <textarea id="attackReportText" aria-label="한국어 영어 대만 번체중문 공성 작전 리포트" spellcheck="false" placeholder="공성 목표 도착시간을 입력하면 한국어·영어 리포트가 생성됩니다."></textarea>
+ <div class="report-help"><span class="chat-tip">한국어·영어·대만어 또는 한영 병기 복사를 선택하세요.</span><span class="copy-state" id="attackCopyState" role="status"></span></div>
+</section>
+</div>
+<footer><span>※ 수성: 상대 집결 잔여시간 + 상대 행군시간으로 목표 계산. 공성: 00초 집결·직접 도착시간 입력·긴급출동 중 선택합니다. 긴급출동은 START 즉시 첫 집결장이 시작하며 상대 서버 지연·버프 변화는 반영되지 않습니다. UTC는 인터넷 연결 시 60초마다 HTTPS 시각을 보정합니다. WOS 미세 보정은 게임 시계와 비교하여 직접 설정합니다. <a class="google-ntp-guide" href="https://developers.google.com/time/guides?hl=ko" target="_blank" rel="noopener noreferrer" title="Google Public NTP는 기기 시계 설정에서 사용할 수 있습니다">Google NTP 기기 설정</a></span><button class="tiny" type="button" id="fullscreen">⛶ 전체화면</button></footer>
+</div>
+<div id="liveState" role="status" aria-live="polite" hidden style="position:fixed;right:10px;bottom:10px;z-index:60;padding:6px 12px;border-radius:999px;background:rgba(10,16,28,.82);color:#fff;font-size:12px;font-weight:700;pointer-events:none"></div>
+<button id="soundBtn" type="button" aria-pressed="false" title="출발 10초 전부터 초읽기, 출발·도착 알림음을 이 기기에서 재생합니다" style="position:fixed;left:10px;bottom:10px;z-index:60;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,16,28,.82);color:#fff;font-size:13px;font-weight:700;cursor:pointer">🔇 소리 꺼짐</button>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),STORE='vone-wos-svs-defense-attack-v52',KST=9*3600000;
+// v59 live room: when served over http(s), every visitor of the same room shares one operation board.
+const LIVE=/^https?:$/.test(location.protocol),LIVE_ROOM=(()=>{const r=new URLSearchParams(location.search).get('room')||'';return /^[A-Za-z0-9_-]{1,40}$/.test(r)?r:'main';})();
+const LIVE_TEXT=['rallyMin','rallySec','waitMin','waitSec','enemyMin','enemySec','soloMin','soloSec','def2Min','def2Sec','def3Min','def3Sec','def4Min','def4Sec'],LIVE_UTC=['attackManualTargetUtc','attackRecommendedUtc','attackRecBaseUtc','attackTargetUtc'];
+let liveSocket=null,liveReady=false,liveCount=0,liveSent={},liveRetryMs=1000;
+const defaults=[['집결장 A','04','04'],['집결장 B','03','45'],['집결장 C','02','39'],['집결장 D','04','10'],['집결장 E','03','30'],['집결장 F','02','50']];
+const pad=n=>String(n).padStart(2,'0'),mmss=s=>`${pad(Math.floor(s/60))}:${pad(s%60)}`,time=t=>new Date(t).toISOString().slice(11,19),date=t=>new Date(t).toISOString().slice(0,10),hms=s=>`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fresh(){return {activeMode:'defense',rallyMin:'00',rallySec:'00',waitMin:'02',waitSec:'00',waitFineMs:0,enemyMin:'00',enemySec:'40',soloMin:'04',soloSec:'04',def2Min:'03',def2Sec:'45',def3Min:'02',def3Sec:'39',def4Min:'04',def4Sec:'10',defenseSelected:[true,true,true,true],includeTaiwan:false,wosOffsetMs:0,attackZone:'utc',attackTargetMode:'recommend',attackManualTargetUtc:null,attackRecommendedUtc:null,attackRecBaseUtc:null,attackRecOffset:0,attackTargetUtc:null,people:defaults.map(([name,min,sec])=>({name,min,sec,selected:true}))};}
+function load(){const x=fresh();try{const own=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('vone-wos-svs-defense-attack-v51')||localStorage.getItem('vone-wos-svs-defense-attack-v50')||localStorage.getItem('vone-wos-svs-defense-attack-v49')||localStorage.getItem('vone-wos-svs-defense-attack-v48')||localStorage.getItem('vone-wos-svs-defense-attack-v47')||localStorage.getItem('vone-wos-svs-defense-attack-v46')||localStorage.getItem('vone-wos-svs-defense-attack-v45')||localStorage.getItem('vone-wos-svs-defense-attack-v44')||localStorage.getItem('vone-wos-svs-defense-attack-v43')||localStorage.getItem('vone-wos-svs-defense-attack-v41')||localStorage.getItem('vone-wos-svs-counter-v40')||localStorage.getItem('vone-wos-svs-counter-v39')||localStorage.getItem('vone-wos-svs-counter-v38')||'null');if(own){if(['defense','attack'].includes(own.activeMode))x.activeMode=own.activeMode;for(const k of ['rallyMin','rallySec','waitMin','waitSec','enemyMin','enemySec','soloMin','soloSec','def2Min','def2Sec','def3Min','def3Sec','def4Min','def4Sec'])if(own[k]!=null)x[k]=String(own[k]);if(Array.isArray(own.defenseSelected)&&own.defenseSelected.length===4)x.defenseSelected=own.defenseSelected.map(v=>v===true);if(typeof own.includeTaiwan==='boolean')x.includeTaiwan=own.includeTaiwan;if(Number.isFinite(own.waitFineMs))x.waitFineMs=Math.max(0,Math.min(900,Math.round(own.waitFineMs/100)*100));if(Number.isFinite(own.wosOffsetMs))x.wosOffsetMs=Math.max(-5000,Math.min(5000,Math.round(own.wosOffsetMs/100)*100));if(Array.isArray(own.people))x.people=x.people.map((p,i)=>{const old=own.people[i];return old?{name:String(old.name??p.name).slice(0,20),min:String(old.min??p.min),sec:String(old.sec??p.sec),selected:old.selected!==false}:p});if(['utc','kst'].includes(own.attackZone))x.attackZone=own.attackZone;if(Number.isFinite(own.attackTargetUtc)&&own.attackTargetUtc>0)x.attackTargetUtc=own.attackTargetUtc;
+ if(['recommend','manual','emergency'].includes(own.attackTargetMode))x.attackTargetMode=own.attackTargetMode;
+ // v50: Previously saved 01~59 minute selections are intentionally discarded.
+ // Keep the separate manual target time and the chosen attack mode intact.
+ if(Number.isFinite(own.attackManualTargetUtc))x.attackManualTargetUtc=own.attackManualTargetUtc;
+ else if(Number.isFinite(x.attackTargetUtc))x.attackManualTargetUtc=x.attackTargetUtc;
+ if(Number.isFinite(own.attackRecommendedUtc))x.attackRecommendedUtc=own.attackRecommendedUtc;
+ if(Number.isFinite(own.attackRecBaseUtc))x.attackRecBaseUtc=own.attackRecBaseUtc;
+ x.attackRecOffset=0; // v47: 가장 빠른 1개만 표시
+ // 구버전 입력한 집결 대기시간을 그대로 유지하고 추천시간만 새로운 방식으로 다시 계산합니다.
+ if(!localStorage.getItem(STORE)){
+  x.attackRecBaseUtc=null;x.attackRecommendedUtc=null;
+  if(x.attackTargetMode==='recommend')x.attackTargetUtc=null;
+ }
+ if(Number(own.attackRecOffset)>0&&Number.isFinite(x.attackRecBaseUtc)){x.attackRecommendedUtc=x.attackRecBaseUtc;if(x.attackTargetMode==='recommend')x.attackTargetUtc=x.attackRecBaseUtc;}
+ if(x.attackTargetMode==='emergency')x.attackTargetUtc=null; // do not restore a stale emergency ETA
+ return x;}
+ for(const key of ['vone-wos-svs-simple-v35','vone-wos-svs-simple-v34']){let old=JSON.parse(localStorage.getItem(key)||'null');if(!old||!Array.isArray(old.people))continue;x.people=x.people.map((p,i)=>{const y=old.people[i];return y?{name:String(y.name??p.name).slice(0,20),min:String(y.min??p.min),sec:String(y.sec??p.sec),selected:y.selected!==false}:p});return x;}}
+ catch(e){}return x;}
+let state=load(),defSchedule=null,atkSchedule=null,utcAnchor=null,syncBusy=false,syncStatus='60초 자동 보정 대기',lastSyncAttemptPerf=-Infinity,lastSyncSuccessPerf=-Infinity;
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}}
+function nowBaseUTC(){return utcAnchor?utcAnchor.utc+(performance.now()-utcAnchor.perf):Date.now()}
+function nowUTC(){return nowBaseUTC()+state.wosOffsetMs} // WOS UTC: calibrated HTTPS/PC clock + manual WOS delta
+function nowDef(){return defSchedule?defSchedule.pressedUtc+(performance.now()-defSchedule.pressedPerf):nowUTC()}
+function nowAtk(){return atkSchedule?atkSchedule.pressedUtc+(performance.now()-atkSchedule.pressedPerf):nowUTC()}
+// v66: fine adjustment of the opponent rally remaining time (1 s / 0.1 s). While defense is running the
+// arrival moves by the same amount without a STOP, so a late or early START press can be corrected live.
+function waitTotalMs(){const w=seconds(state.waitMin,state.waitSec);return Number.isFinite(w)?w*1000+state.waitFineMs:NaN;}
+function renderWaitFine(){const t=waitTotalMs(),el=$('waitFineValue');if(!el)return;el.textContent=Number.isFinite(t)?`${mmss(Math.floor(t/1000))}.${Math.round(t%1000/100)}`:'--:--.-';}
+function nudgeWait(amountMs){
+ const before=waitTotalMs();
+ if(!Number.isFinite(before)){setDefMessage('⚠ 상대 집결 잔여시간 분·초를 먼저 확인하세요 (초 00~59).','warn');return;}
+ const after=Math.max(0,Math.min(999*60000+59900,before+amountMs)),delta=after-before;
+ if(!delta)return;
+ const sec=Math.floor(after/1000);
+ state.waitFineMs=after-sec*1000;state.waitMin=pad(Math.floor(sec/60));state.waitSec=pad(sec%60);
+ $('waitMin').value=state.waitMin;$('waitSec').value=state.waitSec;
+ if(defSchedule){defSchedule.enemyArrival+=delta;defSchedule.opponentWait=sec;}
+ save();renderWaitFine();renderDefense();
+ if(defSchedule)$('reportText').value=report();
+ setDefMessage(`⏱ 상대 집결 잔여 ${delta>0?'+':'−'}${(Math.abs(delta)/1000).toFixed(1)}초 조정${defSchedule?` · 목표 솔라 도착 UTC ${time(defSchedule.enemyArrival)}`:' · 수성 START 시 적용'}`,'ok');
+ tick();
+}
+function changeWosOffset(amountMs){
+ const before=state.wosOffsetMs;
+ const after=Math.max(-5000,Math.min(5000,Math.round((before+amountMs)/100)*100));
+ const delta=after-before;
+ if(!delta)return;
+ state.wosOffsetMs=after;
+ // Keep relative defense / emergency countdown duration unchanged, while showing
+ // their departure/arrival UTC labels with the newly calibrated WOS clock.
+ if(defSchedule){defSchedule.pressedUtc+=delta;defSchedule.enemyArrival+=delta;}
+ if(atkSchedule){atkSchedule.pressedUtc+=delta;if(state.attackTargetMode==='emergency')atkSchedule.targetUtc+=delta;}
+ $('wosOffsetValue').textContent=(after>=0?'+':'')+(after/1000).toFixed(1)+'초';
+ lastHalfMinuteSlot=null;
+ save();
+ if(defSchedule){renderDefense();$('reportText').value=report();}
+ if(atkSchedule)renderAttack();
+ else if(state.attackTargetMode==='recommend')recommendAttack(false);
+ tick();
+}
+function seconds(m,s){m=String(m??'').trim();s=String(s??'').trim();if(!m&&!s)return NaN;if(!/^\d*$/.test(m)||!/^\d*$/.test(s))return NaN;const a=Number(m||0),b=Number(s||0);return a<=999&&b<60?a*60+b:NaN;}
+function selectedRows(){return state.people.map((p,i)=>({p,i,march:seconds(p.min,p.sec)})).filter(x=>x.p.selected)}
+const DEF_LANES=[{p:'solo',i:1,m:'soloMin',s:'soloSec'},{p:'def2',i:2,m:'def2Min',s:'def2Sec'},{p:'def3',i:3,m:'def3Min',s:'def3Sec'},{p:'def4',i:4,m:'def4Min',s:'def4Sec'}];
+function activeDefenseLanes(){return DEF_LANES.filter((_,i)=>state.defenseSelected[i]);}
+function renderDefenseSelection(){
+ document.querySelectorAll('[data-def-select]').forEach(el=>{const i=Number(el.dataset.defSelect);el.checked=state.defenseSelected[i];});
+ DEF_LANES.forEach((row,i)=>{const card=document.querySelector(`.defense-card[data-defense="${i+1}"]`);if(card)card.hidden=!state.defenseSelected[i];});
+ const n=activeDefenseLanes().length;$('defenseSelectedCount').textContent=`${n} / 4열 활성`;$('defenseEmpty').hidden=n!==0;
+}
+function updateReportLanguage(){
+ document.querySelectorAll('[data-include-taiwan]').forEach(el=>el.checked=state.includeTaiwan);
+ $('copyZhBtn').hidden=!state.includeTaiwan;
+ $('attackCopyZhBtn').hidden=!state.includeTaiwan;
+ if(defSchedule)$('reportText').value=report();renderAttackReport();
+}
+
+function validateDefense(){if(!activeDefenseLanes().length)return '수성 집결원을 1열~4열 중 하나 이상 선택하세요.';for(const [m,s,who] of [['waitMin','waitSec','상대 집결 잔여시간'],['enemyMin','enemySec','상대 행군시간'],...activeDefenseLanes().map(x=>[x.m,x.s,`수성 ${x.i}열 행군시간`])])if(!Number.isFinite(seconds(state[m],state[s])))return who+' 분·초를 확인하세요 (초 00~59).';return '';}
+function validateAttack(){const wait=seconds(state.rallyMin,state.rallySec);if(!Number.isFinite(wait)||wait<0)return '공성 집결 대기시간은 분·초를 확인하세요 (00:00 가능).';const sel=selectedRows();if(!sel.length)return '공성 참여 집결장을 1명 이상 체크하세요.';if(sel.some(r=>!Number.isFinite(r.march)))return '참여 집결장의 행군시간을 확인하세요 (초 00~59).';if(!Number.isFinite(state.attackTargetUtc))return '공성 목표 도착 UTC 또는 KST를 입력하세요.';const first=state.attackTargetUtc-(wait+Math.max(...sel.map(r=>r.march)))*1000;if(first<nowUTC())return '공성 첫 집결 시작 UTC가 이미 지났습니다. 추천 갱신 또는 목표 도착시간 변경이 필요합니다.';return '';}
+function defenseDeparture(prefix){if(!defSchedule)return null;const min=prefix==='solo'?'soloMin':prefix+'Min',sec=prefix==='solo'?'soloSec':prefix+'Sec';return defSchedule.enemyArrival-seconds(state[min],state[sec])*1000;}
+function attackRows(){const target=atkSchedule?atkSchedule.targetUtc:(state.attackTargetMode==='emergency'?null:state.attackTargetUtc),wait=atkSchedule?atkSchedule.rallyWait:seconds(state.rallyMin,state.rallySec),sel=selectedRows();if(!Number.isFinite(target)||!Number.isFinite(wait)||wait<0||!sel.length||sel.some(x=>!Number.isFinite(x.march)))return [];const max=Math.max(...sel.map(x=>x.march));return sel.map(x=>({...x,start:target-(wait+x.march)*1000,arrival:target,delay:max-x.march})).sort((a,b)=>a.start-b.start||a.i-b.i);}
+function counter(at,n){if(!Number.isFinite(at))return {text:'대기',cls:''};const gap=at-n;if(gap>10000)return {text:hms(Math.ceil(gap/1000)),cls:''};if(gap>0)return {text:String(Math.ceil(gap/1000)),cls:'urgent'};if(gap>=-1900)return {text:'GO!',cls:'go'};return {text:'출발 완료',cls:'past'};}
+function arrivalCounter(el,hint,gap,extra){if(!Number.isFinite(gap)){el.textContent='--:--:--';el.className='';hint.textContent='20초 전 빨간 점멸';return;}if(gap>20000){el.textContent=hms(Math.ceil(gap/1000));el.className='';hint.textContent='20초 전 빨간 점멸';}else if(gap>0){el.textContent=String(Math.ceil(gap/1000));el.className='urgent';hint.textContent='🔴 목표 도착 임박!';}else if(gap>=-2300){el.textContent='도착!';el.className='arrived';hint.textContent=extra||'목표 UTC 도착';}else{el.textContent='도착 완료';el.className='past';hint.textContent='실제 도착 여부를 확인하세요';}}
+function makeCards(){$('cards').innerHTML=state.people.map((p,i)=>`<article class="card ${p.selected?'':'inactive'}" data-i="${i}"><div class="card-head"><span class="tag">${i+1}</span><label class="join"><input type="checkbox" data-join="${i}" ${p.selected?'checked':''}><span class="join-label">${p.selected?'참여':'미참여'}</span></label><input class="name" maxlength="20" data-name="${i}" value="${esc(p.name)}" aria-label="${i+1}열 집결장 이름"></div><div class="card-mid"><label>행군시간</label><div class="minsec"><input data-min="${i}" inputmode="numeric" maxlength="3" value="${esc(p.min)}" aria-label="${i+1}열 행군 분"><small>분</small><input data-sec="${i}" inputmode="numeric" maxlength="2" value="${esc(p.sec)}" aria-label="${i+1}열 행군 초"><small>초</small></div></div><div class="begin"><span>🚩 집결 시작 UTC</span><strong class="utc-time" id="start${i}">--:--:--</strong></div><div class="attack-arrival-line"><span>🎯 공성 도착 UTC</span><strong class="utc-time" id="attackArr${i}">--:--:--</strong></div><div class="counter-box"><label>출발 10초 카운트</label><strong class="count" id="count${i}">대기</strong></div><div class="offset"><span>첫 집결장 대비</span><strong id="offset${i}">—</strong></div><div class="inactive-note">⏸ 미참여 · 시간·카운터 표시 안 함</div></article>`).join('');}
+function setDefMessage(msg,kind=''){const x=$('message');x.textContent=msg;x.className='msg'+(kind?' '+kind:'');}
+function setAtkMessage(msg,kind=''){const x=$('attackMessage');x.textContent=msg;x.className='attack-msg'+(kind?' '+kind:'');}
+function prettyUTC(at,ref){return `${time(at)}${date(at)!==date(ref)?` (${date(at)} UTC)`:''}`;}
+// Chat text: no emoji, decorative brackets, slashes, or parentheses.
+// Each event is kept short because WOS game chat may wrap or strip pasted newlines.
+function chatDate(lines,at,reference,lang){
+ if(date(at)!==date(reference))lines.push(`${lang==='ko'?'날짜':lang==='en'?'Date':'日期'} UTC ${date(at)}`);
+}
+// WOS clipboard: limit to one line per selected wave, with no blank lines or leading spaces.
+// The game, not HTML, controls font kerning. Compact lines avoid overflow and newline caps.
+function marchUnit(total,lang){
+ const m=Math.floor(total/60),ss=total%60;
+ if(lang==='ko')return (m?m+'분':'')+ss+'초';
+ if(lang==='zh')return (m?m+'分':'')+ss+'秒';
+ return (m?m+'m':'')+ss+'s';
+}
+function departureUnit(at,ref,lang){
+ const d=new Date(at),r=new Date(ref),cross=(d.getUTCHours()!==r.getUTCHours()||date(at)!==date(ref));
+ const m=String(d.getUTCMinutes()).padStart(2,'0'),sec=String(d.getUTCSeconds()).padStart(2,'0');
+ const h=String(d.getUTCHours()).padStart(2,'0');
+ const prefix=date(at)!==date(ref)?(at<ref?(lang==='ko'?'전날 ':lang==='zh'?'前日 ':'Prev '):(lang==='ko'?'다음날 ':lang==='zh'?'次日 ':'Next ')):'';
+ if(lang==='ko')return prefix+(cross?h+'시':'')+m+'분'+sec+'초';
+ if(lang==='zh')return prefix+(cross?h+'時':'')+m+'分'+sec+'秒';
+ return prefix+(cross?h+'h':'')+m+'m'+sec+'s';
+}
+function defenseReportParts(){
+ if(!defSchedule)return {ko:[],en:[],zh:[],both:[]};
+ const t=defSchedule.enemyArrival;
+ const ko=[`수성 방어 상대 솔라 UTC ${time(t)}`];
+ const en=[`DEFENSE Enemy Solar UTC ${time(t)}`];
+ const zh=[`守城 防禦 敵方 Solar UTC ${time(t)}`];
+ const both=[`수성 DEFENSE Solar UTC ${time(t)}`];
+ activeDefenseLanes().forEach(({p,i,m,s})=>{
+  const at=defenseDeparture(p),march=seconds(state[m],state[s]),letter=String.fromCharCode(64+i);
+  const kt=departureUnit(at,t,'ko'),et=departureUnit(at,t,'en'),zt=departureUnit(at,t,'zh');
+  const km=marchUnit(march,'ko'),em=marchUnit(march,'en'),zm=marchUnit(march,'zh');
+  const passed=at<defSchedule.pressedUtc-500;
+  ko.push(`${letter}. ${i}열 ${kt} 행군${km}${passed?' 경과':''}`);
+  en.push(`${letter}. W${i} ${et} march${em}${passed?' LATE':''}`);
+  zh.push(`${letter}. ${i}隊 ${zt} 行軍${zm}${passed?' 已過':''}`);
+  // Bilingual per-wave rows use the same identifiers and numbers without duplicate long sentences.
+  both.push(`${letter}. ${i}열 W${i} ${kt} ${et} M${em}${passed?' LATE':''}`);
+ });
+ return {ko,en,zh,both};
+}
+// v56: WOS attack chat uses only UTC minutes and seconds, without the hour.
+// This changes report text only; calculations and live clocks remain unchanged.
+function attackChatTime(at,lang='ko'){
+ const d=new Date(at),mm=String(d.getUTCMinutes()).padStart(2,'0'),ss=String(d.getUTCSeconds()).padStart(2,'0');
+ return lang==='en'?`${mm}m${ss}s`:lang==='zh'?`${mm}分${ss}秒`:`${mm}분${ss}초`;
+}
+function attackReportParts(){
+ const rows=attackRows(),t=atkSchedule?atkSchedule.targetUtc:state.attackTargetUtc;
+ if(!rows.length||!Number.isFinite(t))return {ko:[],en:[],zh:[]};
+ const urgent=state.attackTargetMode==='emergency';
+ const ko=[urgent?'공성 긴급출동':'공성 공격',`목표 도착 UTC ${attackChatTime(t,'ko')}`];
+ const en=[urgent?'EMERGENCY ATTACK':'ATTACK',`Target UTC ${attackChatTime(t,'en')}`];
+ const zh=[urgent?'緊急出擊':'攻城 進攻',`目標 UTC ${attackChatTime(t,'zh')}`];
+ if(!atkSchedule){ko.push('START 대기');en.push('Awaiting START');zh.push('等待 START');}
+ rows.forEach((r,i)=>{
+  const label=String(r.p.name||`집결장 ${i+1}`).replace(/[\[\]{}()<>|*/\\!@#$%^&+=~`\\]/g,' ').replace(/\s+/g,' ').trim();
+  const match=/^집결장\s*([A-F])$/.exec(label),eName=match?`Rally ${match[1]}`:label,zName=match?`集結隊 ${match[1]}`:label;
+  ko.push(`${i+1}. ${label} 시작 UTC ${attackChatTime(r.start,'ko')}`);
+  en.push(`${i+1}. ${eName} start UTC ${attackChatTime(r.start,'en')}`);
+  zh.push(`${i+1}. ${zName} 開始 UTC ${attackChatTime(r.start,'zh')}`);
+  chatDate(ko,r.start,t,'ko');chatDate(en,r.start,t,'en');chatDate(zh,r.start,t,'zh');
+  if(r.start<nowUTC()-500){ko.push('출발시간 경과');en.push('Start time passed');zh.push('開始時間已過');}
+ });
+ return {ko,en,zh};
+}
+function attackCombinedLines(){
+ const rows=attackRows(),t=atkSchedule?atkSchedule.targetUtc:state.attackTargetUtc;
+ if(!rows.length||!Number.isFinite(t))return [];
+ const urgent=state.attackTargetMode==='emergency';
+ const output=[`${urgent?'공성 긴급':'공성 공격'} ATTACK UTC ${attackChatTime(t,'ko')}`];
+ rows.forEach((r,i)=>{
+  const name=String(r.p.name||`집결장 ${i+1}`).replace(/[\r\n]+/g,' ').trim().slice(0,12);
+  output.push(`${i+1}. ${name} start UTC ${attackChatTime(r.start,'ko')}`);
+ });
+ return output;
+}
+function report(){const parts=defenseReportParts();return [parts.ko,parts.en,...(state.includeTaiwan?[parts.zh]:[])].filter(x=>x.length).map(x=>x.join('\n')).join('\n');}
+function reportAttack(){const parts=attackReportParts();return [parts.ko,parts.en,...(state.includeTaiwan?[parts.zh]:[])].filter(x=>x.length).map(x=>x.join('\n')).join('\n');}
+function renderAttackReport(){const el=$('attackReportText');if(!el)return;el.value=reportAttack();}
+async function copyReport(kind='defense',lang='ko'){
+ const isAtk=kind==='attack',el=$(isAtk?'attackReportText':'reportText'),message=$(isAtk?'attackCopyState':'copyState');
+ if(lang==='zh'&&!state.includeTaiwan){message.textContent='대만어 번역을 먼저 체크하세요.';return false;}
+ const parts=isAtk?attackReportParts():defenseReportParts();
+ const lines=lang==='both'?(isAtk?attackCombinedLines():parts.both):parts[lang]||[],value=lines.join('\n').trim();
+ if(!lines.length){message.textContent='복사할 리포트가 없습니다';return false;}
+ let ok=false;
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);ok=true;}}catch(e){}
+ if(!ok){
+  // Legacy browsers and local HTML files: temporarily select just one language.
+  const oldValue=el.value;
+  try{el.value=value;el.focus({preventScroll:true});el.select();ok=document.execCommand('copy');}catch(e){}
+  el.value=oldValue;el.setSelectionRange(0,0);
+ }
+ message.textContent=ok?`${lang==='ko'?'한국어':lang==='en'?'English':lang==='both'?'한국어+영어':'대만어'} 채팅용 리포트 복사 완료`:'복사 제한: 리포트에서 한 언어를 선택해 복사하세요';
+ return ok;
+}
+function switchMode(mode){
+ if(!['defense','attack'].includes(mode))return;
+ state.activeMode=mode;
+ $('defenseView').hidden=mode!=='defense';$('attackView').hidden=mode!=='attack';
+ $('defenseTab').setAttribute('aria-pressed',String(mode==='defense'));
+ $('attackTab').setAttribute('aria-pressed',String(mode==='attack'));
+ document.body.dataset.operation=mode;
+ save();
+}
+function stopDefense(message=true){defSchedule=null;$('reportText').value='';$('copyState').textContent='';renderDefense();if(message)setDefMessage('⏹ 수성 STOP · 공성 작전은 계속 유지됩니다.');}
+function startDefense(){const issue=validateDefense();if(issue){setDefMessage('⚠ '+issue,'warn');return;}const n=nowUTC();defSchedule={pressedUtc:n,pressedPerf:performance.now(),opponentWait:seconds(state.waitMin,state.waitSec),enemyArrival:n+(seconds(state.waitMin,state.waitSec)+seconds(state.enemyMin,state.enemySec))*1000+state.waitFineMs};$('reportText').value=report();$('copyState').textContent='';renderDefense();const bad=activeDefenseLanes().filter(r=>defenseDeparture(r.p)<n-500);const names=activeDefenseLanes().map(x=>x.i+'열').join(', ');setDefMessage(bad.length?`⚠ 수성 ${bad.map(x=>x.i+'열').join(', ')} 출발시간이 이미 지났습니다.`:`✓ 선택된 ${names} 목표 솔라 도착 UTC ${time(defSchedule.enemyArrival)} · 공성과 독립`,bad.length?'warn':'ok');}
+function nextMinuteDeparture(nowMs){
+ // Always target the next UTC HH:MM:00. No predefined minute selector and no additional lead time.
+ // 09:11:10 / :25 / :38 / :50 -> 09:12:00, including hour/day rollover.
+ return Math.floor(nowMs/60000)*60000+60000;
+}
+function availableBase(){
+ const rows=selectedRows(),wait=seconds(state.rallyMin,state.rallySec);
+ if(!rows.length||rows.some(r=>!Number.isFinite(r.march))||!Number.isFinite(wait)||wait<0)return null;
+ const max=Math.max(...rows.map(r=>r.march));
+ const firstStart=nextMinuteDeparture(nowUTC());
+ return firstStart+(wait+max)*1000;
+}
+function recommendAttack(announce=true){
+ const base=availableBase();
+ if(!Number.isFinite(base)){
+  state.attackRecBaseUtc=null;state.attackRecommendedUtc=null;
+  if(state.attackTargetMode==='recommend')state.attackTargetUtc=null;
+  renderRecommended();renderAttack();
+  if(announce)setAtkMessage('⚠ 참여 집결장과 집결시간·행군시간을 확인하세요.','warn');
+  save();return;
+ }
+ state.attackRecBaseUtc=base;
+ state.attackRecommendedUtc=base;
+ if(state.attackTargetMode==='recommend')state.attackTargetUtc=state.attackRecommendedUtc;
+ save();renderRecommended();renderZoneTimes();renderAttack();
+ if(announce)setAtkMessage(`✓ 다음 UTC 분 00초 출발 → 도착 UTC ${time(state.attackRecommendedUtc)} 계산 · 공성 START 가능`,'ok');
+}
+function renderRecommended(){
+ const root=$('recommendOptions');if(!root)return;
+ const base=state.attackRecBaseUtc;
+ if(!Number.isFinite(base)){
+  root.innerHTML='<div class="rec-empty">참여 인원과 행군시간을 입력하면 다음 UTC 출발시간과 목표 도착시간을 계산합니다.</div>';
+  $('recHint').textContent='참여한 집결장 행군시간과 집결 대기시간을 확인해 주세요.';
+  $('attackMinuteSummary').textContent='행군시간을 입력하세요';return;
+ }
+ const t=base,active=state.attackTargetMode==='recommend'&&state.attackTargetUtc===t;
+ const rows=selectedRows(),wait=seconds(state.rallyMin,state.rallySec);
+ const slowest=Math.max(...rows.map(x=>x.march));
+ const firstStart=Number.isFinite(wait)&&Number.isFinite(slowest)?t-(wait+slowest)*1000:null;
+ root.innerHTML=`<button type="button" class="rec-option" data-rec-offset="0" aria-pressed="${active}" aria-label="첫 집결 출발 UTC ${Number.isFinite(firstStart)?time(firstStart):''} 공성 도착 UTC ${date(t)} ${time(t)} KST ${date(t+KST)} ${time(t+KST)}"><span class="rec-tag">★ 다음 분 :00초 출발 · 공성 예상 도착</span><strong class="utc-time">도착 UTC ${time(t)}</strong><span class="kst-time">KST ${time(t+KST)}</span><span class="rec-first">🚩 첫 집결 시작 UTC ${Number.isFinite(firstStart)?time(firstStart):'--:--:--'}</span></button>`;
+ $('attackMinuteSummary').textContent=Number.isFinite(firstStart)?`${date(firstStart)}  ${time(firstStart)}`:'--:--:--';
+ $('recHint').textContent=`WOS UTC 다음 정각 출발 → 예상 도착 UTC ${date(t)} ${time(t)} · 출발과 도착의 초는 다를 수 있습니다.`;
+}
+function setTargetMode(mode,initial=false){
+ if(!['recommend','manual','emergency'].includes(mode))return;
+ if(!initial&&atkSchedule)stopAttack(false);
+ if(!initial&&state.attackTargetMode==='manual')state.attackManualTargetUtc=state.attackTargetUtc;
+ state.attackTargetMode=mode;
+ if(mode==='recommend'){
+  if(!initial||!Number.isFinite(state.attackRecommendedUtc)||!Number.isFinite(state.attackRecBaseUtc)){
+   // Auto refresh when selecting recommendations; re-evaluate active rally durations
+   const base=availableBase();state.attackRecBaseUtc=base;
+   state.attackRecommendedUtc=Number.isFinite(base)?base:null;
+  }
+  state.attackTargetUtc=state.attackRecommendedUtc;
+ }else if(mode==='manual'){
+  if(!Number.isFinite(state.attackManualTargetUtc))state.attackManualTargetUtc=Number.isFinite(state.attackTargetUtc)?state.attackTargetUtc:(Number.isFinite(state.attackRecommendedUtc)?state.attackRecommendedUtc:null);
+  state.attackTargetUtc=state.attackManualTargetUtc;
+ }else{
+  // Emergency mode never borrows a target from the recommended/manual modes.
+  state.attackTargetUtc=null;
+ }
+ $('attackRecommendPanel').hidden=mode!=='recommend';
+ $('attackManualPanel').hidden=mode!=='manual';
+ $('attackEmergencyPanel').hidden=mode!=='emergency';
+ $('targetModeRecommend').setAttribute('aria-pressed',String(mode==='recommend'));
+ $('targetModeManual').setAttribute('aria-pressed',String(mode==='manual'));
+ $('targetModeEmergency').setAttribute('aria-pressed',String(mode==='emergency'));
+ $('attackControls').dataset.emergency=String(mode==='emergency');
+ $('attackStartBtn').textContent=mode==='emergency'?'🚨 긴급출동 START':'▶ 공성 START';
+ $('attackMessage').dataset.mode=mode;
+ renderZoneTimes();renderRecommended();renderEmergencyPreview();save();renderAttack();
+ if(!initial)setAtkMessage(mode==='recommend'?'⏱ 00초 집결 · 현재 WOS UTC의 다음 분 00초에 자동 출발합니다.':mode==='manual'?'✎ 도착 시간 입력 · UTC/KST 날짜와 시·분·초를 설정하세요.':'🚨 긴급출동 · START를 누른 시각부터 즉시 집결 시작합니다.');
+}
+function selectRecommendation(i){
+ if(state.attackTargetMode!=='recommend'||i!==0)return;
+ if(atkSchedule)stopAttack(false);
+ const base=availableBase();if(!Number.isFinite(base)){recommendAttack();return;}
+ state.attackRecBaseUtc=base;state.attackRecOffset=0;state.attackRecommendedUtc=base;
+ state.attackTargetUtc=state.attackRecommendedUtc;
+ save();renderRecommended();renderAttack();
+ setAtkMessage(`✓ 가장 가까운 다음 UTC :00초 출발 · 도착 UTC ${time(state.attackTargetUtc)} · START 준비 완료`,'ok');
+}
+function emergencyPlanPreview(){
+ const rows=selectedRows(),wait=seconds(state.rallyMin,state.rallySec);
+ if(!rows.length||rows.some(x=>!Number.isFinite(x.march))||!Number.isFinite(wait)||wait<0)return null;
+ const max=Math.max(...rows.map(x=>x.march));
+ const first=atkSchedule?atkSchedule.pressedUtc:nowUTC();
+ const target=atkSchedule?atkSchedule.targetUtc:first+(wait+max)*1000;
+ return {first,target,wait,people:rows.length};
+}
+function renderEmergencyPreview(){
+ if(state.attackTargetMode!=='emergency')return;
+ const p=emergencyPlanPreview();
+ $('emergencyFirst').textContent=atkSchedule?time(atkSchedule.pressedUtc):'START 즉시';
+ $('emergencyEta').textContent=p?time(p.target):'--:--:--';
+ $('emergencyEtaDate').textContent=p?`${date(p.target)} UTC · ${atkSchedule?'확정':'현재 기준 예상 · START 시 확정'}`:'행군시간과 집결 대기시간을 확인하세요';
+ $('emergencyPeople').textContent=`${selectedRows().length} / 6명`;
+}
+function validateEmergency(){
+ const wait=seconds(state.rallyMin,state.rallySec);
+ if(!Number.isFinite(wait)||wait<0)return '긴급출동 집결 대기시간을 확인하세요 (초 00~59).';
+ const rows=selectedRows();
+ if(!rows.length)return '긴급출동 참여 집결장을 1명 이상 체크하세요.';
+ if(rows.some(x=>!Number.isFinite(x.march)))return '참여 집결장의 행군시간을 확인하세요 (초 00~59).';
+ return '';
+}
+function stopAttack(message=true){atkSchedule=null;renderAttack();$('attackCopyState').textContent='';if(message)setAtkMessage('⏹ 공성 STOP · 수성 작전은 계속 유지됩니다.');}
+function startAttack(){
+ if(state.attackTargetMode==='emergency'){
+  const issue=validateEmergency();
+  if(issue){setAtkMessage('⚠ '+issue,'warn');return;}
+  const n=nowUTC(),wait=seconds(state.rallyMin,state.rallySec);
+  const max=Math.max(...selectedRows().map(x=>x.march));
+  const arrival=n+(wait+max)*1000;
+  atkSchedule={targetUtc:arrival,pressedUtc:n,pressedPerf:performance.now(),rallyWait:wait,mode:'emergency'};
+  renderAttack();renderEmergencyPreview();$('attackCopyState').textContent='';
+  setAtkMessage(`🚨 긴급출동! 첫 집결장 즉시 시작 · ${selectedRows().length}명 동시 도착 UTC ${time(arrival)}`,'ok');
+  return;
+ }
+ let refreshed=false;
+ if(state.attackTargetMode==='recommend'){
+  const base=availableBase();
+  // Re-evaluate at the exact START click to avoid a stale next-minute departure.
+  if(Number.isFinite(base)&&(!Number.isFinite(state.attackTargetUtc)||state.attackTargetUtc<base)){
+   state.attackRecBaseUtc=base;state.attackRecommendedUtc=base;state.attackTargetUtc=base;
+   renderRecommended();refreshed=true;
+  }
+ }
+ const issue=validateAttack();if(issue){setAtkMessage('⚠ '+issue,'warn');return;}const n=nowUTC();atkSchedule={targetUtc:state.attackTargetUtc,pressedUtc:n,pressedPerf:performance.now(),rallyWait:seconds(state.rallyMin,state.rallySec)};renderAttack();$('attackCopyState').textContent='';setAtkMessage(`${refreshed?'↻ 가장 빠른 시간 갱신 · ':''}✓ 공성 ${selectedRows().length}명 동시 도착 UTC ${time(atkSchedule.targetUtc)} · 수성과 독립`,'ok');}
+function changeDefense(){if(defSchedule)stopDefense(false);save();renderDefense();const issue=validateDefense();setDefMessage(issue?'⚠ '+issue:'수성 설정 변경됨 · 상대 잔여시간에 맞춰 수성 START',issue?'warn':'');}
+function changeAttack(){
+ if(atkSchedule)stopAttack(false);
+ if(state.attackTargetMode==='recommend'){recommendAttack(false);setAtkMessage('⏱ 다음 UTC 분 00초 출발과 도착 UTC를 다시 계산했습니다.');}
+ else if(state.attackTargetMode==='emergency'){save();renderAttack();renderEmergencyPreview();setAtkMessage('🚨 긴급출동 설정 변경됨 · START 누르면 즉시 계산합니다.');}
+ else{save();renderAttack();setAtkMessage('공성 설정 변경됨 · 직접 입력 목표 도착시간 확인 후 START');}
+}
+function renderDefense(){renderDefenseSelection();$('stopBtn').disabled=!defSchedule;const s=defSchedule;$('enemyArrival').textContent=s?time(s.enemyArrival):'--:--:--';$('enemyArrivalDate').textContent=s?`${date(s.enemyArrival)} UTC · 상대 잔여 ${mmss(s.opponentWait)} + 행군`:'수성 START 후 계산';for(const p of ['solo','def2','def3','def4']){const at=defenseDeparture(p);$(p+'Start').textContent=Number.isFinite(at)?time(at):'--:--:--';$(p+'Arrival').textContent=s?time(s.enemyArrival):'--:--:--';$(p+'StartDate').textContent=Number.isFinite(at)?date(at)+' UTC · 집결 대기 없는 단독 행군':'상대 솔라 도착 UTC로 역산';$(p+'Start').classList.toggle('missed',!!s&&at<s.pressedUtc-500);const mn=p==='solo'?'soloMin':p+'Min',sn=p==='solo'?'soloSec':p+'Sec',bad=state.defenseSelected[DEF_LANES.findIndex(x=>x.p===p)]&&!Number.isFinite(seconds(state[mn],state[sn]));$(mn).classList.toggle('invalid',bad);$(sn).classList.toggle('invalid',bad);}
+ for(const [mn,sn] of [['waitMin','waitSec'],['enemyMin','enemySec']]){const bad=!Number.isFinite(seconds(state[mn],state[sn]));$(mn).classList.toggle('invalid',bad);$(sn).classList.toggle('invalid',bad);}tickDefense();}
+function renderZoneTimes(){const manual=state.attackManualTargetUtc;if(!Number.isFinite(manual))return;for(const [zone,offset] of [['utc',0],['kst',KST]]){const t=manual+offset;$(zone==='utc'?'attackUtcDate':'attackKstDate').value=date(t);$(zone==='utc'?'attackUtcTime':'attackKstTime').value=time(t);}}
+function setZone(zone){if(!['utc','kst'].includes(zone))return;state.attackZone=zone;const target=$('attackManualPanel');target.dataset.zone=zone;document.querySelectorAll('[data-zone-btn]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.zoneBtn===zone)));document.querySelectorAll('[data-zone-field]').forEach(x=>x.dataset.active=String(x.dataset.zoneField===zone));save();}
+function updateAttackTime(zone){setZone(zone);const day=$(zone==='utc'?'attackUtcDate':'attackKstDate').value,tm=$(zone==='utc'?'attackUtcTime':'attackKstTime').value;const v=Date.parse(`${day}T${tm}${tm.length===5?':00':''}Z`);if(!Number.isFinite(v)){setAtkMessage('유효한 날짜와 시:분:초를 입력하세요.','warn');return;}if(atkSchedule)stopAttack(false);state.attackManualTargetUtc=v-(zone==='kst'?KST:0);state.attackTargetUtc=state.attackManualTargetUtc;save();renderZoneTimes();renderAttack();setAtkMessage('직접 입력 목표시간 변경 · 공성 START를 다시 누르세요.');}
+function renderAttack(){const on=!!atkSchedule,rows=attackRows(),first=rows[0],target=on?atkSchedule.targetUtc:(state.attackTargetMode==='emergency'?null:state.attackTargetUtc);$('attackStopBtn').disabled=!on;$('attackArrival').textContent=Number.isFinite(target)?time(target):'--:--:--';$('attackArrivalDate').textContent=Number.isFinite(target)?`${date(target)} UTC · ${selectedRows().length}/6명 참여${on?' · 진행 중':' · START 대기'}`:state.attackTargetMode==='emergency'?'🚨 긴급출동 START 시 자동 계산':'공성 목표 도착시간 입력';$('firstStart').textContent=first?time(first.start):'--:--:--';$('firstStartName').textContent=first?`${first.p.name} · ${date(first.start)} UTC${on?' · 진행 중':' · START 대기'}`:'공성 목표시간·행군시간 확인';const lookup=new Map(rows.map(r=>[r.i,r]));state.people.forEach((p,i)=>{const card=document.querySelector(`.card[data-i="${i}"]`),r=lookup.get(i);card.classList.toggle('inactive',!p.selected);card.querySelector('.join-label').textContent=p.selected?'참여':'미참여';$('start'+i).textContent=r?time(r.start):'--:--:--';$('attackArr'+i).textContent=r?time(r.arrival):'--:--:--';$('offset'+i).textContent=r?(r.delay===0?'기준 0초':`+${Math.floor(r.delay/60)?Math.floor(r.delay/60)+'분 ':''}${r.delay%60}초`):'—';$('start'+i).classList.toggle('missed',!!r&&r.start<(atkSchedule?atkSchedule.pressedUtc:nowUTC())-500);const bad=p.selected&&!Number.isFinite(seconds(p.min,p.sec));card.querySelector('[data-min]').classList.toggle('invalid',bad);card.querySelector('[data-sec]').classList.toggle('invalid',bad);});const wait=seconds(state.rallyMin,state.rallySec),bad=!Number.isFinite(wait)||wait<0;$('rallyMin').classList.toggle('invalid',bad);$('rallySec').classList.toggle('invalid',bad);renderAttackReport();tickAttack();}
+function tickDefense(){const s=defSchedule;if(!s){$('arrivalCount').textContent='--:--:--';$('arrivalCount').className='';$('arrivalHint').textContent='수성 도착 20초 전 빨간 점멸';for(const p of ['solo','def2','def3','def4']){$(p+'Count').textContent='대기';$(p+'Count').className='def-count';}return;}const curr=nowDef();arrivalCounter($('arrivalCount'),$('arrivalHint'),s.enemyArrival-curr,'수성 솔라 도착!');for(const p of ['solo','def2','def3','def4']){const el=$(p+'Count');if(!state.defenseSelected[DEF_LANES.findIndex(x=>x.p===p)]){el.textContent='';el.className='def-count';continue;}const at=defenseDeparture(p);if(at<s.pressedUtc-500){el.textContent='이미 경과';el.className='def-count missed';}else{const c=counter(at,curr);el.textContent=c.text;el.className='def-count '+c.cls;}}}
+function tickAttack(){const s=atkSchedule;if(!s){$('atkCountdown').textContent='--:--:--';$('atkCountdown').className='';$('atkCountdownHint').textContent='공성 START 후 카운트';state.people.forEach((p,i)=>{$('count'+i).textContent=p.selected?'대기':'';$('count'+i).className='count';});return;}const curr=nowAtk();arrivalCounter($('atkCountdown'),$('atkCountdownHint'),s.targetUtc-curr,`${selectedRows().length}명 목표 도착`);const rows=attackRows(),lookup=new Map(rows.map(x=>[x.i,x]));state.people.forEach((p,i)=>{const el=$('count'+i),r=lookup.get(i);if(!r){el.textContent='';el.className='count';return;}if(r.start<s.pressedUtc-500){el.textContent='이미 경과';el.className='count missed';}else{const c=counter(r.start,curr);el.textContent=c.text;el.className='count '+c.cls;}});}
+let lastHalfMinuteSlot=null,lastEmergencySecondSlot=null;
+function tick(){
+ const n=nowUTC();
+ $('utcClock').textContent=time(n);$('utcDate').textContent=date(n)+' UTC';
+ const localKST=nowBaseUTC()+KST;
+ $('kstClock').textContent=time(localKST);$('kstDate').textContent=date(localKST)+' KST'; // KST is standard time, not WOS calibration
+ $('syncState').textContent=syncStatus;
+ // UTC :00 and :30: refresh an unstarted next-minute departure; never disturb a running operation.
+ const slot=Math.floor(n/30000);
+ if(slot!==lastHalfMinuteSlot){
+  lastHalfMinuteSlot=slot;
+  if(!atkSchedule&&state.attackTargetMode==='recommend'){
+   const base=availableBase();
+   if(base!==state.attackRecBaseUtc||state.attackTargetUtc!==base){
+    state.attackRecBaseUtc=base;state.attackRecommendedUtc=base;state.attackTargetUtc=base;
+    renderRecommended();renderAttack();save();
+   }
+  }
+ }
+ if(state.attackTargetMode==='emergency'){
+  const secondSlot=Math.floor(n/1000);
+  if(lastEmergencySecondSlot!==secondSlot){lastEmergencySecondSlot=secondSlot;renderEmergencyPreview();}
+ }
+ tickDefense();tickAttack();
+ livePush();
+ soundTick();
+}
+/* ===== v60 countdown sound =====
+ * Each device plays its own sound from the shared schedule, so everyone hears it at the same moment.
+ * Departure: one tick per second from 10 to 1 (higher for 3-2-1), then a long GO tone.
+ * Arrival: low ticks from 5 to 1, then a two-note chime. Browsers require one tap per device to allow audio.
+ */
+const SOUND_KEY='vone-wos-svs-sound';
+let soundOn=false,soundCtx=null,soundDone=new Set();
+try{soundOn=localStorage.getItem(SOUND_KEY)==='1';}catch(e){}
+function soundContext(){
+ if(!soundCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;soundCtx=new C();}
+ if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{});
+ return soundCtx;
+}
+// Start time for a sound due in delayMs, moved earlier by the device's output delay (large on Bluetooth).
+function soundWhen(delayMs){const ctx=soundCtx,lag=Math.min(0.4,Math.max(0,Number(ctx.outputLatency)||0));return ctx.currentTime+Math.max(0,delayMs/1000-lag);}
+function soundTone(freq,delayMs,durMs,vol,type='sine'){
+ const ctx=soundCtx;if(!ctx||ctx.state!=='running')return;
+ const t=soundWhen(delayMs),d=durMs/1000,o=ctx.createOscillator(),g=ctx.createGain();
+ o.type=type;o.frequency.value=freq;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+0.02);
+}
+function soundEvent(id,at,curr,kind){
+ const gap=at-curr;if(!(gap>-200&&gap<11000))return;
+ for(let n=kind==='arrive'?5:10;n>=0;n--){
+  const fireIn=gap-n*1000;if(fireIn<-150||fireIn>=500)continue; // schedule slightly ahead for exact timing
+  const key=`${id}|${Math.round(at)}|${n}`;if(soundDone.has(key))continue;soundDone.add(key);
+  if(kind==='arrive'){if(n)soundTone(440,fireIn,90,.25);else{soundTone(660,fireIn,260,.4);soundTone(990,fireIn+240,520,.4);}}
+  else if(n)soundTone(n<=3?1175:880,fireIn,n<=3?140:80,.35,'square');
+  else soundTone(1568,fireIn,650,.45,'square');
+ }
+}
+/* ===== v61 defense voice =====
+ * Clips live in one file (voice/defense.wav) with an index (voice/defense.json: id -> [start, duration] seconds).
+ * Every clip is trimmed so speech begins at its first sample, then started exactly on the second it announces.
+ * Guide follows the enemy solar arrival countdown: 5~2 minutes, "1분" at 60s, 59..1 every second, chime at 0.
+ * "타이머 설정" plays for everyone when defense is started, "타이머 수정" when its numbers are edited.
+ */
+const VOICE_EDIT_KEYS=['waitMin','waitSec','waitFineMs','enemyMin','enemySec','soloMin','soloSec','def2Min','def2Sec','def3Min','def3Sec','def4Min','def4Sec'];
+const VOICE_TAIL=0.03; // seconds of fade kept after the last audible sound when clips are trimmed
+const VOICE_SHIFT_MS=100; // voice and chime land this much after the exact second, so they match the moment the on-screen number changes
+let voiceBuf=null,voiceClips=null,voiceLoading=false,voiceFailed=false,voiceSig=null,voiceDefKey=null,voiceEditAt=0,voiceBusyUntil=0;
+// Download starts when the page opens (no tap needed), so the voice is ready the moment sound is switched on.
+let voiceFiles=null;
+function voicePreload(){
+ if(!LIVE||voiceFiles)return;
+ voiceFiles=Promise.all([fetch('voice/defense.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('no index');return r.json();}),fetch('voice/defense.wav',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('no audio');return r.arrayBuffer();})]);
+ voiceFiles.catch(()=>{});
+}
+async function voiceLoad(){
+ if(voiceBuf||voiceLoading||voiceFailed||!soundCtx)return;
+ voiceLoading=true;
+ try{
+  voicePreload();if(!voiceFiles)throw Error('no voice pack');
+  const [meta,audio]=await voiceFiles;
+  const buf=await soundCtx.decodeAudioData(audio);
+  voiceClips=meta.clips;voiceBuf=buf;
+ }catch(e){voiceFailed=true;} // no voice pack: keep the plain beeps
+ voiceLoading=false;
+}
+function voicePlay(id,delayMs,yieldToAnnouncement){
+ const ctx=soundCtx,c=voiceClips&&voiceClips[id];if(!voiceBuf||!c||!ctx||ctx.state!=='running')return 0;
+ const when=soundWhen(delayMs);if(yieldToAnnouncement&&when<voiceBusyUntil)return 0;
+ const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=voiceBuf;g.gain.value=1;src.connect(g).connect(ctx.destination);src.start(when,c[0],c[1]);
+ return when+c[1];
+}
+function voiceSay(id){if(!soundOn)return;const end=voicePlay(id,0,false);if(end)voiceBusyUntil=end;}
+function voiceTrack(){
+ const sig=VOICE_EDIT_KEYS.map(k=>state[k]).join('|'),def=defSchedule?(LIVE?Math.round(defSchedule.pressedUtc-state.wosOffsetMs):defSchedule.pressedPerf):null; // identity of the START press
+ if(voiceSig===null){voiceSig=sig;voiceDefKey=def;voiceEditAt=0;return;} // first look after load or (re)joining a room: nothing to announce
+ if(sig!==voiceSig){voiceSig=sig;voiceEditAt=performance.now()+1200;} // announce once typing settles
+ if(def!==voiceDefKey){voiceDefKey=def;if(def!==null){voiceEditAt=0;voiceSay('set');}}
+ if(voiceEditAt&&performance.now()>=voiceEditAt){voiceEditAt=0;voiceSay('edit');}
+}
+function voiceArrival(at,curr){
+ const gap=at-curr;if(!(gap>-200&&gap<301000))return;
+ // v69: voice is aligned on its last syllable. Each clip carries an anchor (voice/defense.json, third number): the
+ // moment its final syllable becomes loud. The clip starts early by that much, so the beat falls on the second.
+ // Clips without an anchor fall back to finishing on the second.
+ for(let n=Math.max(0,Math.ceil((gap-3500)/1000));n<=Math.floor((gap+150+VOICE_SHIFT_MS)/1000);n++){ // clips lead by up to ~3 s
+  // v65: silent from 29 to 6
+  const id=n===0?'':(n>=6&&n<=29)?null:n<60?'n'+n:n===60?'m1':(n%60===0&&n<=300)?'m'+n/60:null;if(id===null)continue;
+  const c=id?voiceClips[id]:null;if(id&&!c)continue;
+  const lead=c?(Number.isFinite(c[2])?c[2]:Math.max(0,c[1]-VOICE_TAIL))*1000:0,fireIn=gap-n*1000-lead+VOICE_SHIFT_MS;
+  if(fireIn<-150||fireIn>=500)continue;
+  const key=`v|${Math.round(at)}|${n}`;if(soundDone.has(key))continue;soundDone.add(key);
+  if(n===0){soundTone(1319,fireIn,900,.4);soundTone(2637,fireIn,500,.18);} // "띵"
+  else voicePlay(id,fireIn,n<60);
+ }
+}
+function soundTick(){
+ voiceTrack();
+ if(!soundOn||!soundCtx||soundCtx.state!=='running')return;
+ if(!voiceBuf)voiceLoad();
+ if(soundDone.size>600)soundDone=new Set();
+ if(defSchedule){const s=defSchedule,curr=nowDef();
+  // v63: no departure beeps for defense lanes; defense sound is the arrival voice guide only.
+  if(voiceBuf)voiceArrival(s.enemyArrival,curr);else soundEvent('dArr',s.enemyArrival,curr,'arrive');}
+ // v64: attack has no sound for now (its own voice guide will be added later).
+}
+function soundRender(){const b=$('soundBtn');if(!b)return;const waiting=soundOn&&(!soundCtx||soundCtx.state!=='running');b.setAttribute('aria-pressed',String(soundOn));b.textContent=!soundOn?'🔇 소리 꺼짐':waiting?(matchMedia('(max-width:620px)').matches?'🔔 터치하면 켜짐':'🔔 화면을 한 번 터치하면 소리 켜짐'):'🔔 소리 켜짐';b.style.background=soundOn&&!waiting?'rgba(22,120,70,.92)':'rgba(10,16,28,.82)';}
+function soundWire(){
+ $('soundBtn').addEventListener('click',()=>{
+  soundOn=!soundOn;try{localStorage.setItem(SOUND_KEY,soundOn?'1':'0');}catch(e){}
+  if(soundOn){const ctx=soundContext();if(ctx){const test=()=>{soundTone(880,0,90,.3,'square');soundTone(1568,120,220,.3,'square');soundRender();};ctx.state==='running'?test():ctx.resume().then(test).catch(()=>{});}}
+  soundRender();
+ });
+ // A saved "on" setting still needs one gesture after each page load before the browser allows audio.
+ const unlock=()=>{if(!soundOn)return;const ctx=soundContext();if(ctx)ctx.resume().then(soundRender).catch(()=>{});};
+ document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);
+ soundRender();
+}
+/* ===== v59 live room sync =====
+ * Shared: every input, the WOS offset and both running schedules. Per device: tab, zone, language option.
+ * Schedules travel as absolute WOS UTC instants; each device counts down to them with its own calibrated clock.
+ */
+function liveAnchor(pressedUtc){return performance.now()-(nowUTC()-pressedUtc);}
+function liveReanchor(){for(const s of [defSchedule,atkSchedule])if(s)s.pressedPerf=liveAnchor(s.pressedUtc);}
+function liveDoc(){
+ const d={};
+ for(const k of LIVE_TEXT)d[k]=state[k];
+ for(const k of LIVE_UTC)d[k]=Number.isFinite(state[k])?state[k]:null;
+ d.wosOffsetMs=state.wosOffsetMs;d.waitFineMs=state.waitFineMs;d.attackTargetMode=state.attackTargetMode;d.defenseSelected=state.defenseSelected.slice();
+ state.people.forEach((p,i)=>{d['p'+i]={name:p.name,min:p.min,sec:p.sec,selected:p.selected};});
+ d.def=defSchedule?{pressedUtc:defSchedule.pressedUtc,opponentWait:defSchedule.opponentWait,enemyArrival:defSchedule.enemyArrival}:null;
+ d.atk=atkSchedule?{targetUtc:atkSchedule.targetUtc,pressedUtc:atkSchedule.pressedUtc,rallyWait:atkSchedule.rallyWait,mode:atkSchedule.mode||null}:null;
+ return d;
+}
+function livePush(){
+ if(!liveReady||!liveSocket||liveSocket.readyState!==1)return;
+ const d=liveDoc(),patch={};let changed=false;
+ for(const k in d){const s=JSON.stringify(d[k]);if(s!==liveSent[k]){liveSent[k]=s;patch[k]=d[k];changed=true;}}
+ if(changed)try{liveSocket.send(JSON.stringify({t:'patch',d:patch}));}catch(e){}
+}
+function liveApply(d,announce){
+ const had={def:!!defSchedule,atk:!!atkSchedule,defPress:defSchedule?defSchedule.pressedUtc-state.wosOffsetMs:null},digits=(v,n)=>String(v??'').replace(/\D/g,'').slice(0,n);
+ for(const k of LIVE_TEXT)if(k in d)state[k]=digits(d[k],k.endsWith('Sec')?2:3);
+ for(const k of LIVE_UTC)if(k in d)state[k]=Number.isFinite(d[k])?d[k]:null;
+ if(Number.isFinite(d.wosOffsetMs))state.wosOffsetMs=Math.max(-5000,Math.min(5000,Math.round(d.wosOffsetMs/100)*100));
+ if(Number.isFinite(d.waitFineMs))state.waitFineMs=Math.max(0,Math.min(900,Math.round(d.waitFineMs/100)*100));
+ if(['recommend','manual','emergency'].includes(d.attackTargetMode))state.attackTargetMode=d.attackTargetMode;
+ if(Array.isArray(d.defenseSelected)&&d.defenseSelected.length===4)state.defenseSelected=d.defenseSelected.map(v=>v===true);
+ state.people.forEach((p,i)=>{const x=d['p'+i];if(x&&typeof x==='object')state.people[i]={name:String(x.name??p.name).slice(0,20),min:digits(x.min,3),sec:digits(x.sec,2),selected:x.selected!==false};});
+ if('def' in d){const x=d.def;defSchedule=x&&Number.isFinite(x.pressedUtc)&&Number.isFinite(x.enemyArrival)&&Number.isFinite(x.opponentWait)?{pressedUtc:x.pressedUtc,pressedPerf:liveAnchor(x.pressedUtc),opponentWait:x.opponentWait,enemyArrival:x.enemyArrival}:null;}
+ if('atk' in d){const x=d.atk;atkSchedule=x&&Number.isFinite(x.pressedUtc)&&Number.isFinite(x.targetUtc)&&Number.isFinite(x.rallyWait)?{targetUtc:x.targetUtc,pressedUtc:x.pressedUtc,pressedPerf:liveAnchor(x.pressedUtc),rallyWait:x.rallyWait,...(x.mode==='emergency'?{mode:'emergency'}:{})}:null;}
+ liveReanchor(); // the shared WOS offset may have changed in the same patch
+ for(const k in d)liveSent[k]=JSON.stringify(d[k]);
+ // Refresh the screen without stealing the field this user is typing in.
+ const act=document.activeElement,setVal=(el,v)=>{if(el&&el!==act&&el.value!==v)el.value=v;};
+ for(const k of LIVE_TEXT)setVal($(k),state[k]);
+ state.people.forEach((p,i)=>{setVal(document.querySelector(`[data-name="${i}"]`),p.name);setVal(document.querySelector(`[data-min="${i}"]`),p.min);setVal(document.querySelector(`[data-sec="${i}"]`),p.sec);const c=document.querySelector(`[data-join="${i}"]`);if(c)c.checked=p.selected;});
+ $('wosOffsetValue').textContent=(state.wosOffsetMs>=0?'+':'')+(state.wosOffsetMs/1000).toFixed(1)+'초';
+ setTargetMode(state.attackTargetMode,true);renderWaitFine();renderDefense();$('reportText').value=defSchedule?report():'';
+ if(!announce)voiceSig=null; // joining a room is not an edit: take the room state as the voice baseline
+ if(announce){
+  if('def' in d){if(defSchedule)setDefMessage(`📡 다른 접속자가 ${had.def&&Math.abs(defSchedule.pressedUtc-state.wosOffsetMs-had.defPress)<1?'상대 집결 잔여시간을 조정':'수성 START'} · 목표 솔라 도착 UTC ${time(defSchedule.enemyArrival)}`,'ok');else if(had.def)setDefMessage('📡 다른 접속자가 수성을 STOP 하거나 설정을 변경했습니다.');}
+  if('atk' in d){if(atkSchedule)setAtkMessage(`📡 다른 접속자가 공성 START · 동시 도착 UTC ${time(atkSchedule.targetUtc)}`,'ok');else if(had.atk)setAtkMessage('📡 다른 접속자가 공성을 STOP 하거나 설정을 변경했습니다.');}
+ }
+ tickDefense();tickAttack();
+}
+function liveBadge(){
+ const el=$('liveState');if(!el)return;el.hidden=!LIVE;
+ const narrow=matchMedia('(max-width:620px)').matches;el.textContent=(liveReady?(narrow?`🟢 ${liveCount}명 접속`:`🟢 실시간 공유 중 · ${liveCount}명 접속`):(narrow?'🟠 연결 중…':'🟠 실시간 서버 연결 중…'))+(LIVE_ROOM==='main'?'':` · 방 ${LIVE_ROOM}`);
+}
+function liveConnect(){
+ if(!LIVE)return;
+ let socket;
+ try{socket=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/api/ws?room=${LIVE_ROOM}`);}catch(e){setTimeout(liveConnect,liveRetryMs);return;}
+ liveSocket=socket;
+ socket.addEventListener('message',ev=>{
+  if(socket!==liveSocket||ev.data==='pong')return;
+  let m;try{m=JSON.parse(ev.data);}catch(e){return;}
+  if(m.t==='init'){
+   // The room wins over this device's saved inputs; an empty room is filled from this device.
+   liveSent={};if(m.d&&Object.keys(m.d).length)liveApply(m.d,false);
+   liveReady=true;liveRetryMs=1000;liveCount=m.n||1;liveBadge();livePush();
+  }else if(m.t==='patch'&&m.d&&liveReady){liveApply(m.d,true);}
+  else if(m.t==='count'){liveCount=m.n||1;liveBadge();}
+ });
+ socket.addEventListener('close',()=>{
+  if(socket!==liveSocket)return;
+  liveReady=false;liveSocket=null;liveBadge();
+  setTimeout(liveConnect,liveRetryMs);liveRetryMs=Math.min(liveRetryMs*2,10000);
+ });
+ socket.addEventListener('error',()=>{try{socket.close();}catch(e){}});
+}
+/**
+ * Google Public NTP uses UDP/123, unavailable to standalone browser JavaScript.
+ * Browser-accessible HTTPS time sources below use RTT midpoint estimation.
+ * The last successful server timestamp is advanced using monotonic performance.now().
+ */
+async function syncUTC(){
+ if(syncBusy)return;
+ syncBusy=true;
+ lastSyncAttemptPerf=performance.now();
+ syncStatus='UTC 서버 확인 중 · 60초 자동';tick();
+ const sources=[
+  // v59: on the hosted page every device calibrates against the same server first.
+  ...(LIVE?[{name:'VONE 서버',url:'/api/time',samples:5,parse:d=>Number(d.utc)}]:[]),
+  {name:'TimeAPI',url:'https://timeapi.io/api/Time/current/zone?timeZone=UTC',parse:d=>{
+   const iso=String(d.dateTime||'');
+   return Date.parse(/(Z|[+\-]\d\d:\d\d)$/.test(iso)?iso:iso+'Z');
+  }},
+  {name:'WorldTimeAPI 대체',url:'https://gateway.timeapi.world/timezone/Etc/UTC',parse:d=>Date.parse(d.utc_datetime||d.datetime)}
+ ];
+ for(const src of sources){
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),2800);
+  try{
+   // v61: ask several times and keep the fastest round trip; a slow or uneven request would skew the clock.
+   let best=null;
+   for(let k=0;k<(src.samples||1);k++){
+    try{
+     const t0=performance.now();
+     const response=await fetch(src.url,{signal:ctrl.signal,cache:'no-store',mode:'cors'});
+     if(!response.ok)throw Error('HTTP '+response.status);
+     const payload=await response.json();
+     const tk=performance.now(),r=tk-t0,stamp=src.parse(payload);
+     if(!Number.isFinite(stamp))throw Error('invalid UTC');
+     if(!best||r<best.rtt)best={rtt:r,t1:tk,serverNow:stamp+r/2};
+    }catch(e){if(!best)throw e;break;}
+   }
+   const {rtt,t1,serverNow}=best;
+   if(rtt>4000)throw Error('slow response');
+   const previousNow=nowUTC();
+   const shift=serverNow+state.wosOffsetMs-previousNow;
+   utcAnchor={utc:serverNow,perf:t1};
+   // Defense and emergency launches use relative countdowns from START;
+   // shift those absolute displayed dates together when correcting the clock.
+   if(LIVE){
+    // Shared schedules are absolute UTC instants: keep the labels everyone sees and re-aim this device's countdown.
+    liveReanchor();
+   }else{
+    if(defSchedule){defSchedule.pressedUtc+=shift;defSchedule.enemyArrival+=shift;}
+    if(atkSchedule){
+     atkSchedule.pressedUtc+=shift;
+     if(state.attackTargetMode==='emergency')atkSchedule.targetUtc+=shift;
+    }
+   }
+   lastSyncSuccessPerf=t1;
+   const localDelta=(serverNow-Date.now())/1000;
+   const sign=localDelta>=0?'+':'';
+   syncStatus=`${src.name} UTC 보정 완료 · 기기차 ${sign}${localDelta.toFixed(1)}초 · 60초 자동`;
+   syncBusy=false;clearTimeout(timeout);
+   lastHalfMinuteSlot=null;
+   if(defSchedule){renderDefense();$('reportText').value=report();}
+   if(atkSchedule){renderAttack();}
+   tick();return;
+  }catch(err){clearTimeout(timeout);}
+ }
+ syncBusy=false;
+ syncStatus=utcAnchor?'시간 서버 연결 실패 · 이전 보정 유지 · 60초 재시도':'서버 연결 실패 · 기기 UTC 사용 · 60초 재시도';
+ tick();
+}
+
+function wire(){$('startBtn').addEventListener('click',startDefense);$('stopBtn').addEventListener('click',()=>stopDefense());$('attackStartBtn').addEventListener('click',startAttack);$('attackStopBtn').addEventListener('click',()=>stopAttack());$('attackRecommend').addEventListener('click',()=>{if(atkSchedule)stopAttack(false);recommendAttack();});$('targetModeRecommend').addEventListener('click',()=>setTargetMode('recommend'));$('targetModeManual').addEventListener('click',()=>setTargetMode('manual'));$('targetModeEmergency').addEventListener('click',()=>setTargetMode('emergency'));$('recommendOptions').addEventListener('click',event=>{const b=event.target.closest('[data-rec-offset]');if(b)selectRecommendation(Number(b.dataset.recOffset));});$('syncBtn').addEventListener('click',syncUTC);
+ $('waitMinus10').addEventListener('click',()=>nudgeWait(-10000));$('waitPlus10').addEventListener('click',()=>nudgeWait(10000));$('waitMinus1').addEventListener('click',()=>nudgeWait(-1000));$('waitMinus01').addEventListener('click',()=>nudgeWait(-100));$('waitPlus01').addEventListener('click',()=>nudgeWait(100));$('waitPlus1').addEventListener('click',()=>nudgeWait(1000));renderWaitFine();
+ $('wosMinus1').addEventListener('click',()=>changeWosOffset(-1000));
+ $('wosMinus01').addEventListener('click',()=>changeWosOffset(-100));
+ $('wosPlus01').addEventListener('click',()=>changeWosOffset(100));
+ $('wosPlus1').addEventListener('click',()=>changeWosOffset(1000));
+ $('wosReset').addEventListener('click',()=>changeWosOffset(-state.wosOffsetMs));$('copyBtn').addEventListener('click',()=>copyReport('defense','ko'));$('copyEnBtn').addEventListener('click',()=>copyReport('defense','en'));$('copyZhBtn').addEventListener('click',()=>copyReport('defense','zh'));$('copyBothBtn').addEventListener('click',()=>copyReport('defense','both'));$('refreshReport').addEventListener('click',()=>{if(defSchedule){$('reportText').value=report();$('copyState').textContent='수성 리포트 갱신 완료';}else $('copyState').textContent='수성 START 후 작성됩니다.';});$('attackCopyBtn').addEventListener('click',()=>copyReport('attack','ko'));$('attackCopyEnBtn').addEventListener('click',()=>copyReport('attack','en'));$('attackCopyZhBtn').addEventListener('click',()=>copyReport('attack','zh'));$('attackCopyBothBtn').addEventListener('click',()=>copyReport('attack','both'));$('attackRefreshReport').addEventListener('click',()=>{renderAttackReport();$('attackCopyState').textContent='공성 리포트 갱신 완료';});$('defenseTab').addEventListener('click',()=>switchMode('defense'));$('attackTab').addEventListener('click',()=>switchMode('attack'));
+ document.querySelectorAll('[data-def-select]').forEach(el=>el.addEventListener('change',()=>{const i=Number(el.dataset.defSelect);state.defenseSelected[i]=el.checked;save();renderDefense();if(defSchedule){$('reportText').value=report();$('copyState').textContent='';}const issue=validateDefense();setDefMessage(issue?'⚠ '+issue:`✓ 수성 선택: ${activeDefenseLanes().map(x=>x.i+'열').join(', ')} · 미선택 열은 화면과 카운트에서 제외`,issue?'warn':'ok');}));
+ document.querySelectorAll('[data-include-taiwan]').forEach(el=>el.addEventListener('change',()=>{state.includeTaiwan=el.checked;save();updateReportLanguage();$('copyState').textContent='';$('attackCopyState').textContent='';}));
+ for(const key of ['enemyMin','enemySec','waitMin','waitSec','soloMin','soloSec','def2Min','def2Sec','def3Min','def3Sec','def4Min','def4Sec','rallyMin','rallySec']){$(key).value=state[key];$(key).addEventListener('input',()=>{state[key]=$(key).value.replace(/\D/g,'').slice(0,key.endsWith('Sec')?2:3);$(key).value=state[key];if(key==='waitMin'||key==='waitSec')state.waitFineMs=0;if(['rallyMin','rallySec'].includes(key))changeAttack();else changeDefense();renderWaitFine();});}
+ for(const zone of ['utc','kst']){document.querySelector(`[data-zone-btn="${zone}"]`).addEventListener('click',()=>setZone(zone));for(const field of [zone==='utc'?'attackUtcDate':'attackKstDate',zone==='utc'?'attackUtcTime':'attackKstTime']){$(field).addEventListener('focus',()=>setZone(zone));$(field).addEventListener('change',()=>updateAttackTime(zone));}}
+ $('cards').addEventListener('input',ev=>{const el=ev.target;if(!el.matches('[data-name],[data-min],[data-sec]'))return;const i=Number(el.dataset.name??el.dataset.min??el.dataset.sec),p=state.people[i];if(el.hasAttribute('data-name'))p.name=el.value.slice(0,20);else if(el.hasAttribute('data-min')){p.min=el.value.replace(/\D/g,'').slice(0,3);el.value=p.min;}else{p.sec=el.value.replace(/\D/g,'').slice(0,2);el.value=p.sec;}changeAttack();});
+ $('cards').addEventListener('change',ev=>{if(!ev.target.hasAttribute('data-join'))return;state.people[Number(ev.target.dataset.join)].selected=ev.target.checked;changeAttack();});$('cards').addEventListener('keydown',ev=>{if(ev.key!=='Enter'||!ev.target.matches('input'))return;ev.preventDefault();const fields=[...document.querySelectorAll('.card input:not([type=checkbox])')],at=fields.indexOf(ev.target),next=fields[(at+1)%fields.length];next.focus();next.select?.();});
+ $('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){setDefMessage('전체화면이 지원되지 않으면 F11을 누르세요.','warn');}});document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'⤢ 전체화면 해제':'⛶ 전체화면';});}
+makeCards();wire();$('wosOffsetValue').textContent=(state.wosOffsetMs>=0?'+':'')+(state.wosOffsetMs/1000).toFixed(1)+'초';switchMode(state.activeMode);setZone(state.attackZone);
+if(state.attackTargetMode==='recommend'){
+ const base=availableBase();
+ state.attackRecBaseUtc=base;state.attackRecommendedUtc=Number.isFinite(base)?base:null;
+}
+setTargetMode(state.attackTargetMode,true);updateReportLanguage();renderDefense();tick();
+setInterval(tick,100);
+soundWire();voicePreload();liveBadge();liveConnect();
+setInterval(()=>{if(liveSocket&&liveSocket.readyState===1)try{liveSocket.send('ping');}catch(e){}},30000);
+syncUTC();
+setInterval(syncUTC,60000); // v58: HTTPS UTC refresh every 60 seconds
+function resumeSync(){if(!document.hidden&&!syncBusy&&performance.now()-lastSyncAttemptPerf>=60000)syncUTC();}
+document.addEventListener('visibilitychange',resumeSync);
+window.addEventListener('focus',resumeSync);
+window.addEventListener('online',()=>{if(!syncBusy)syncUTC();});
+})();
+
+</script>
+</body>
+</html>
