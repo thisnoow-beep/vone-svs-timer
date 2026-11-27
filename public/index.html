@@ -343,7 +343,7 @@ function nextUp(now){return IDS.filter(id=>running(S[id],now)).sort((a,b)=>S[a].
 let msgTimer=0;
 function say(text,warn){const m=$('msg');m.textContent=text;m.className='msg'+(warn?' warn':'');clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.textContent='';},6000);}
 function startRally(id){const r=S[id],n=gameNow();r.pressedUtc=n;r.arrival=n+(r.set+r.march)*1000;push(id);say(`${label(id)} started`);}
-function stopRally(id){const r=S[id];r.pressedUtc=null;r.arrival=null;push(id);say(`${label(id)} stopped`);}
+function stopRally(id){const r=S[id];r.pressedUtc=null;r.arrival=null;cancelStale(gameNow());push(id);say(`${label(id)} stopped`);}
 function setName(id,v){S[id].name=String(v).replace(/[<>]/g,'').trim().slice(0,16);push(id);}
 function rallyLeft(r,now){return Math.max(0,r.arrival-r.march*1000-now);} // live rally time until departure
 function nudge(id,deltaMs){const r=S[id],now=gameNow();if(!running(r,now))return;const live=rallyLeft(r,now),next=Math.max(0,live+deltaMs);r.arrival+=next-live;push(id);}
@@ -405,8 +405,15 @@ async function loadSounds(){
 }
 const lat=()=>{const c=audio();return c?(c.outputLatency||0):0;};
 // delaySec: from now until the clip should start
-function playClip(buf,delaySec=0,offset=0,dur){const c=audio();if(!c||!buf||c.state!=='running')return;const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);
-  const when=Math.max(c.currentTime,c.currentTime+delaySec-lat());dur==null?s.start(when,offset):s.start(when,offset,dur);}
+// Returns the source node. A slice of the countdown pack also gets an explicit stop: some phone browsers ignore the
+// duration argument and would otherwise play on through the rest of the pack (59, 58, 57 ...).
+function playClip(buf,delaySec=0,offset=0,dur){const c=audio();if(!c||!buf||c.state!=='running')return null;const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);
+  const when=Math.max(c.currentTime,c.currentTime+delaySec-lat());if(dur==null)s.start(when,offset);else{s.start(when,offset,dur);s.stop(when+dur+0.02);}return s;}
+// Sounds already queued for a rally (up to 0.6 s ahead) are cancelled the moment that rally is stopped or its time changes.
+const queued={};
+function track(id,sig,node){if(!node)return;(queued[id]=queued[id]||[]).push({sig,node});node.onended=()=>{const q=queued[id];if(q){const i=q.findIndex(x=>x.node===node);if(i>=0)q.splice(i,1);}};}
+function cancelStale(now){for(const id of IDS){const q=queued[id];if(!q||!q.length)continue;const r=S[id],sig=running(r,now)?Math.round(r.arrival-S.wosOffsetMs):null;
+  for(const x of q.slice())if(x.sig!==sig){try{x.node.stop();}catch(e){}q.splice(q.indexOf(x),1);}}}
 function chime(delaySec){const c=audio();if(!c||c.state!=='running')return;const t=Math.max(c.currentTime,c.currentTime+delaySec-lat());
   for(const [f,d,v] of [[1319,.9,.35],[2637,.5,.15]]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05);}}
 for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>{const c=audio();if(c&&c.state!=='running')c.resume().catch(()=>{});},{passive:true});
@@ -421,7 +428,8 @@ const sayAt=n=>n===0?'chime':n>=1&&n<=10?'n'+n:n>=30&&n<=59?'n'+n:n===60?'m1':(n
 const done=new Set();
 function scheduleVoice(now){
   if(done.size>800)done.clear();
-  const live=IDS.filter(id=>running(S[id],now)).map(id=>({id,arr:S[id].arrival,dep:S[id].arrival-S[id].march*1000,pressed:S[id].pressedUtc})).sort((a,b)=>a.arr-b.arr);
+  cancelStale(now);
+  const live=IDS.filter(id=>running(S[id],now)).map(id=>({id,arr:S[id].arrival,dep:S[id].arrival-S[id].march*1000,pressed:S[id].pressedUtc,sig:Math.round(S[id].arrival-S.wosOffsetMs)})).sort((a,b)=>a.arr-b.arr);
   live.forEach((r,i)=>{
     // countdown: a second belongs to the rally that arrives next at that moment, so after one lands the count continues for the next
     const left=r.arr-now;
@@ -433,12 +441,12 @@ function scheduleVoice(now){
       const startAt=t-(c?c[2]*1000:0),key=`c|${Math.round(r.arr-S.wosOffsetMs)}|${n}`;
       if(done.has(key))continue;const lead=startAt-now;if(lead>600||lead<-150)continue;done.add(key);
       if(what==='chime'){if(!live.some(o=>o!==r&&Math.abs(o.arr-r.arr)<400&&o.arr<r.arr))chime(lead/1000);}
-      else playClip(pack.buf,Math.max(0,lead)/1000,c[0],c[1]);
+      else track(r.id,r.sig,playClip(pack.buf,Math.max(0,lead)/1000,c[0],c[1]));
     }
     // departure: the first rally always; a later one only when it arrives 5 s or more after the one before it
     const prev=i>0?live[i-1].arr:null,anchorD=0.89;
     if(i===0||r.arr-prev>=5000){const key=`d|${Math.round(r.dep-S.wosOffsetMs)}`,lead=r.dep-now-anchorD*1000;
-      if(!done.has(key)&&lead<=600&&lead>=-150){done.add(key);if(r.dep-r.pressed>1500)playClip(clips.depart,Math.max(0,lead)/1000);}}
+      if(!done.has(key)&&lead<=600&&lead>=-150){done.add(key);if(r.dep-r.pressed>1500)track(r.id,r.sig,playClip(clips.depart,Math.max(0,lead)/1000));}}
   });
 }
 // "Timer set" when a rally is started; "Timing edited." 1.2 s after an arrival moved. Clock offset moves are not edits.
