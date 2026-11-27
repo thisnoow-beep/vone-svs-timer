@@ -257,6 +257,16 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 @media (max-width:519px){
   .stepper{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"val val" "minus plus";row-gap:8px}
 }
+
+/* participant password card */
+#ppCard{order:7}
+.pp-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.pp-row .btn{min-height:44px;padding:6px 14px}
+.pp-row .btn.confirm{background:var(--text);color:var(--bg)}
+.pp-when{font-size:12.5px;color:var(--muted)}
+#ppCard .msg:empty{display:none}
+#ppInput{min-width:0;width:100%;font-weight:700;font-size:16px;background:var(--bg);border:1px solid var(--raised);border-radius:9px;padding:9px 10px}
+#ppInput:focus{border-color:var(--accent);outline:none}
 </style>
 </head>
 <body>
@@ -325,6 +335,17 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
       <span class="mmss"><input id="waitMin" inputmode="numeric" maxlength="3" aria-label="Rally time set minutes"><span class="colon">:</span><input id="waitSec" inputmode="numeric" maxlength="2" aria-label="Rally time set seconds"></span>
       <div class="grp plus"><button type="button" class="pill-btn" data-set="1">+1s</button><button type="button" class="pill-btn" data-set="10">+10s</button></div>
     </div>
+  </section>
+
+  <!-- operator only: change the participant password; every participant is sent back to the login screen -->
+  <section class="panel op-card" id="ppCard" hidden aria-labelledby="ppTitle">
+    <div class="edit-head"><span class="lbl card-title" id="ppTitle">Participant password</span><span class="pp-when" id="ppWhen"></span></div>
+    <form class="pp-row" id="ppForm" autocomplete="off">
+      <input id="ppInput" class="rname" type="text" minlength="4" maxlength="64" placeholder="New password (4+ chars)" aria-label="New participant password" autocomplete="off" spellcheck="false">
+      <button type="submit" class="btn primary" id="ppBtn">Change</button>
+      <button type="button" class="btn" id="ppReset" title="참가자 비밀번호를 1234로 / Reset the participant password to 1234">Reset</button>
+    </form>
+    <div class="msg" id="ppMsg" role="status"></div>
   </section>
   </div>
 </main>
@@ -440,9 +461,10 @@ function connect(){
     if(m.t==='init'){role=m.r==='operator'?'operator':'participant';ready=true;retry=1000;count=m.n||1;
       annReady=false; // the room state on joining (or rejoining) is the baseline, not an announcement
       if(m.d&&IDS.some(id=>id in m.d))apply(m.d);else{if(m.d)apply(m.d);if(isOperator())push('wosOffsetMs',...IDS);}
-      annBaseline();render();}
+      annBaseline();render();ppLoad();}
     else if(m.t==='patch'&&m.d)apply(m.d);
     else if(m.t==='count'){count=m.n||1;renderLive();}
+    else if(m.t==='relogin'){location.reload();} // the participant password was changed: back to the login screen
   };
   sock.onclose=()=>{if(sock!==ws)return;ready=false;ws=null;renderLive();
     // refused because the 3-day login ended or a password changed: back to the login screen
@@ -637,6 +659,31 @@ $('soundBtn').addEventListener('click',()=>{const c=audio();
   else{soundOn=true;if(c)c.resume().then(renderSound).catch(()=>{});}
   try{localStorage.setItem('v1-sound',soundOn?'1':'0');}catch(e){}renderSound();});
 setInterval(renderSound,1000); // the browser may allow sound a moment after a tap
+// Participant password (operator only). First press arms the change, the second sends it; then every participant
+// in this room is signed out and sees the login screen.
+// Change = the typed password; Reset = back to the default 1234. Each is pressed twice (arm, then confirm).
+let ppArmed={what:null,at:0};
+const ppSay=(t,warn)=>{const m=$('ppMsg');m.textContent=t;m.className='msg'+(warn?' warn':'');};
+const ppWhenText=j=>j.isDefault?`1234 (reset ${hms(j.changedAt)} UTC)`:j.changedAt?`changed ${hms(j.changedAt)} UTC`:'default';
+async function ppLoad(){if(!LIVE||!isOperator())return;try{const j=await (await fetch('/api/participant-password',{cache:'no-store'})).json();$('ppWhen').textContent=ppWhenText(j);}catch(e){}}
+const ppLabels={change:['ppBtn','Change'],reset:['ppReset','Reset']};
+function ppDisarm(){for(const [id,t] of Object.values(ppLabels)){$(id).textContent=t;$(id).classList.remove('confirm');}ppArmed={what:null,at:0};}
+async function ppSend(what){
+  if(!canEdit())return;const v=$('ppInput').value;
+  if(what==='change'&&v.length<4){ppSay('At least 4 characters',true);return;}
+  if(ppArmed.what!==what||Date.now()-ppArmed.at>5000){ppDisarm();ppArmed={what,at:Date.now()};const [id]=ppLabels[what];$(id).textContent='Confirm';$(id).classList.add('confirm');
+    ppSay(what==='reset'?'Reset to 1234? All participants will be logged out. Press Confirm.':'All participants will be logged out. Press Confirm.',true);
+    setTimeout(()=>{if(ppArmed.what===what&&Date.now()-ppArmed.at>=5000)ppDisarm();},5100);return;}
+  ppDisarm();$('ppBtn').disabled=$('ppReset').disabled=true;
+  try{const r=await fetch('/api/participant-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(what==='reset'?{reset:true,room:ROOM}:{password:v,room:ROOM})});const j=await r.json().catch(()=>({}));
+    if(j.ok){$('ppInput').value='';ppSay(what==='reset'?'Reset: the participant password is now 1234.':'Changed. Participants must log in again with the new password.');$('ppWhen').textContent=ppWhenText(j);}
+    else ppSay(j.error||'Not changed',true);}
+  catch(x){ppSay('Offline: not changed',true);}
+  $('ppBtn').disabled=$('ppReset').disabled=false;}
+$('ppForm').addEventListener('submit',e=>{e.preventDefault();ppSend('change');});
+$('ppReset').addEventListener('click',()=>ppSend('reset'));
+// Any screen whose login stopped being valid (password changed, 3 days passed) goes back to the login page.
+setInterval(()=>{if(LIVE&&document.visibilityState==='visible')fetch('/api/me',{cache:'no-store'}).then(r=>{if(r.status===401)location.reload();}).catch(()=>{});},60000);
 let folded=true;try{folded=localStorage.getItem('v1-fold')!=='0';}catch(e){}
 function applyFold(){$('syncWrap').classList.toggle('open',!folded);$('syncWrap').inert=folded;$('foldBtn').setAttribute('aria-expanded',String(!folded));$('foldBtn').title=folded?'조작 버튼 펼치기 / Show controls':'조작 버튼 접기 / Hide controls';}
 $('foldBtn').addEventListener('click',()=>{folded=!folded;try{localStorage.setItem('v1-fold',folded?'1':'0');}catch(e){}applyFold();});

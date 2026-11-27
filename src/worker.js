@@ -28,7 +28,26 @@ async function same(a, b, secret) {
   const [x, y] = await Promise.all([hmac(secret, "cmp:" + a), hmac(secret, "cmp:" + b)]);
   return crypto.subtle.timingSafeEqual(x, y);
 }
-const sign = (env, role, exp) => hmac(env.SESSION_SECRET + "\n" + env[ROLES[role]], `${role}.${exp}`).then(b64url);
+// The participant password can be changed by an operator from the page. The new one is kept (only as a salted
+// HMAC, never in plain text) in a Durable Object named "@config", which no room name can reach. When it is set,
+// it replaces the PARTICIPANT_PASSWORD secret; the secret stays as the starting value.
+const CONFIG = "@config";
+const PP_DEFAULT = "1234"; // what Reset sets the participant password to
+let ppCache = null, ppAt = 0;
+async function participantCfg(env, fresh) {
+  if (!fresh && Date.now() - ppAt < 5000) return ppCache;
+  const r = await env.ROOM.get(env.ROOM.idFromName(CONFIG)).fetch("https://internal/__cfg/get");
+  ppCache = await r.json(); ppAt = Date.now();
+  return ppCache;
+}
+const ppHash = (env, salt, pw) => hmac(env.SESSION_SECRET, "pp\n" + salt + "\n" + pw).then(b64url);
+// The signing key includes the current password (or, once changed, its version), so a change signs everyone out.
+async function roleKey(env, role) {
+  if (role === "operator") return env.OPERATOR_PASSWORD;
+  const c = await participantCfg(env);
+  return c ? `cfg:${c.ver}:${c.hash}` : env.PARTICIPANT_PASSWORD;
+}
+const sign = async (env, role, exp) => b64url(await hmac(env.SESSION_SECRET + "\n" + await roleKey(env, role), `${role}.${exp}`));
 
 async function makeCookie(env, role) {
   const exp = Math.floor(Date.now() / 1000) + SESSION_SEC;
@@ -44,6 +63,29 @@ async function roleOf(request, env) {
   return (await same(sig, await sign(env, role, exp), env.SESSION_SECRET)) ? role : null;
 }
 
+// GET: when the participant password was last changed. POST {password, room} or {reset:true, room}: set a new one
+// (operator only; reset = back to the default "1234"),
+// then close every participant connection in that room so those screens go back to the login page at once.
+async function participantPassword(request, env, role) {
+  if (role !== "operator") return Response.json({ ok: false, error: "Operator only" }, { status: 403 });
+  const cfg = env.ROOM.get(env.ROOM.idFromName(CONFIG));
+  if (request.method === "GET") { const c = await participantCfg(env, true); return Response.json({ ok: true, changedAt: c ? c.at : null, isDefault: !!(c && c.reset) }, { headers: { "Cache-Control": "no-store" } }); }
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const reset = body.reset === true;
+  const password = reset ? PP_DEFAULT : String(body.password ?? "");
+  if (password.length < 4 || password.length > 64) return Response.json({ ok: false, error: "4–64 characters" }, { status: 400 });
+  if (password === env.OPERATOR_PASSWORD) return Response.json({ ok: false, error: "Must differ from the operator password" }, { status: 400 });
+  const salt = b64url(crypto.getRandomValues(new Uint8Array(12)));
+  const value = { hash: await ppHash(env, salt, password), salt, ver: Date.now(), at: Date.now(), reset };
+  await cfg.fetch("https://internal/__cfg/set", { method: "POST", body: JSON.stringify(value) });
+  ppCache = value; ppAt = Date.now();
+  const rooms = new Set(["main", /^[A-Za-z0-9_-]{1,40}$/.test(String(body.room || "")) ? String(body.room) : "main"]);
+  await Promise.all([...rooms].map(n => env.ROOM.get(env.ROOM.idFromName(n)).fetch("https://internal/__kick", { method: "POST" })));
+  return Response.json({ ok: true, changedAt: value.at, isDefault: reset }, { headers: { "Cache-Control": "no-store" } });
+}
+
 async function login(request, env) {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   if (!configured(env)) return Response.json({ ok: false, error: "비밀번호 미설정 / No password set" }, { status: 503 });
@@ -54,11 +96,13 @@ async function login(request, env) {
   }
   let password = "";
   try { password = String((await request.json()).password || "").slice(0, 200); } catch {}
-  for (const role of Object.keys(ROLES)) {
-    if (password && await same(password, env[ROLES[role]], env.SESSION_SECRET)) {
-      return Response.json({ ok: true, role }, { headers: { "Set-Cookie": await makeCookie(env, role), "Cache-Control": "no-store" } });
-    }
+  let role = null;
+  if (password && await same(password, env.OPERATOR_PASSWORD, env.SESSION_SECRET)) role = "operator";
+  else if (password) {
+    const c = await participantCfg(env, true);
+    if (c ? await same(await ppHash(env, c.salt, password), c.hash, env.SESSION_SECRET) : await same(password, env.PARTICIPANT_PASSWORD, env.SESSION_SECRET)) role = "participant";
   }
+  if (role) return Response.json({ ok: true, role }, { headers: { "Set-Cookie": await makeCookie(env, role), "Cache-Control": "no-store" } });
   return Response.json({ ok: false, error: "비밀번호 오류 / Wrong password" }, { status: 401 });
 }
 
@@ -110,6 +154,13 @@ export class Room extends DurableObject {
   }
 
   async fetch(request) {
+    const path = new URL(request.url).pathname;
+    if (path === "/__cfg/get") return Response.json((await this.ctx.storage.get("participant")) || null);
+    if (path === "/__cfg/set") { await this.ctx.storage.put("participant", await request.json()); return Response.json({ ok: true }); }
+    if (path === "/__kick") {
+      for (const ws of this.ctx.getWebSockets("participant")) { try { ws.send(JSON.stringify({ t: "relogin" })); ws.close(4001, "password changed"); } catch {} }
+      return Response.json({ ok: true });
+    }
     if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket only", { status: 426 });
     if (this.ctx.getWebSockets().length >= MAX_SOCKETS) return new Response("Room full", { status: 503 });
     // Set by the Worker after checking the cookie; the Room is not reachable any other way.
@@ -175,6 +226,7 @@ export default {
     if (url.pathname === "/api/me") {
       return Response.json({ role }, { status: role ? 200 : 401, headers: { "Cache-Control": "no-store" } });
     }
+    if (url.pathname === "/api/participant-password") return participantPassword(request, env, role);
     if (url.pathname === "/api/ws") {
       if (!role) return new Response("Unauthorized", { status: 401 });
       const room = url.searchParams.get("room") || "";

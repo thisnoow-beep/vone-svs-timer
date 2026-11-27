@@ -16,6 +16,8 @@ WOS SvS 수성 타이머입니다. 거의 동시에 들어오는 상대 집결 �
 
 비밀번호는 코드에 넣지 않고 Cloudflare 비밀값으로 둡니다. 비밀번호를 바꾸면 그 비밀번호로 들어온 사람은 다시 입력해야 합니다.
 
+참가자 비밀번호는 운영자가 화면의 `Participant password` 카드에서 바꾸거나 `Reset`으로 1234로 되돌릴 수 있습니다(두 번 눌러 확정, 최소 4자). 바꾸면 접속 중인 참가자는 바로 로그인 화면으로 돌아갑니다. 화면에서 정한 값은 해시로만 서버(Durable Object `@config`)에 저장되고, 그 전까지는 `PARTICIPANT_PASSWORD` 비밀값을 씁니다. 운영자 비밀번호는 화면에서 바꿀 수 없습니다.
+
 ```sh
 pnpm exec wrangler secret put OPERATOR_PASSWORD
 pnpm exec wrangler secret put PARTICIPANT_PASSWORD
