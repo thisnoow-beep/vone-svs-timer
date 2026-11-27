@@ -10,6 +10,7 @@
 
 # Voice source actually used: the single TTS take and the 66 clips cut from it
 !/voice-src/
+!/voice-src-en/
 
 # Package / install
 !/package.json

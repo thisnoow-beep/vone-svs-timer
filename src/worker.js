@@ -6,6 +6,96 @@ const MAX_MESSAGE = 8192;
 const MAX_VALUE = 400;
 const MAX_SOCKETS = 300;
 
+// ---- access control -------------------------------------------------------------------------------------
+// Two shared passwords (Worker secrets): OPERATOR_PASSWORD may change the timer, PARTICIPANT_PASSWORD may only
+// watch and listen. A correct password gets a signed cookie for 3 days. Changing a password signs out everyone
+// who used it, because the password is part of the signing key. SESSION_SECRET is the rest of that key.
+const COOKIE = "vone_auth";
+const SESSION_SEC = 3 * 24 * 60 * 60;
+const ROLES = { operator: "OPERATOR_PASSWORD", participant: "PARTICIPANT_PASSWORD" };
+const enc = new TextEncoder();
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+function configured(env) {
+  return !!(env.SESSION_SECRET && env.OPERATOR_PASSWORD && env.PARTICIPANT_PASSWORD && env.OPERATOR_PASSWORD !== env.PARTICIPANT_PASSWORD);
+}
+async function hmac(keyText, data) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(keyText), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return crypto.subtle.sign("HMAC", key, enc.encode(data));
+}
+// Compares two strings in constant time by comparing their HMACs (equal length by construction).
+async function same(a, b, secret) {
+  const [x, y] = await Promise.all([hmac(secret, "cmp:" + a), hmac(secret, "cmp:" + b)]);
+  return crypto.subtle.timingSafeEqual(x, y);
+}
+const sign = (env, role, exp) => hmac(env.SESSION_SECRET + "\n" + env[ROLES[role]], `${role}.${exp}`).then(b64url);
+
+async function makeCookie(env, role) {
+  const exp = Math.floor(Date.now() / 1000) + SESSION_SEC;
+  return `${COOKIE}=${role}.${exp}.${await sign(env, role, exp)}; Path=/; Max-Age=${SESSION_SEC}; HttpOnly; Secure; SameSite=Strict`;
+}
+// Returns "operator", "participant" or null.
+async function roleOf(request, env) {
+  if (!configured(env)) return null;
+  const raw = (request.headers.get("Cookie") || "").split(/;\s*/).find(c => c.startsWith(COOKIE + "="));
+  if (!raw) return null;
+  const [role, exp, sig] = raw.slice(COOKIE.length + 1).split(".");
+  if (!ROLES[role] || !/^\d+$/.test(exp || "") || !sig || Number(exp) < Date.now() / 1000) return null;
+  return (await same(sig, await sign(env, role, exp), env.SESSION_SECRET)) ? role : null;
+}
+
+async function login(request, env) {
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  if (!configured(env)) return Response.json({ ok: false, error: "비밀번호 미설정 / No password set" }, { status: 503 });
+  if (env.LOGIN_LIMIT) {
+    const ip = request.headers.get("CF-Connecting-IP") || "local";
+    const { success } = await env.LOGIN_LIMIT.limit({ key: ip });
+    if (!success) return Response.json({ ok: false, error: "1분 뒤 다시 / Try again in 1 min" }, { status: 429 });
+  }
+  let password = "";
+  try { password = String((await request.json()).password || "").slice(0, 200); } catch {}
+  for (const role of Object.keys(ROLES)) {
+    if (password && await same(password, env[ROLES[role]], env.SESSION_SECRET)) {
+      return Response.json({ ok: true, role }, { headers: { "Set-Cookie": await makeCookie(env, role), "Cache-Control": "no-store" } });
+    }
+  }
+  return Response.json({ ok: false, error: "비밀번호 오류 / Wrong password" }, { status: 401 });
+}
+
+function loginPage(env) {
+  const note = configured(env) ? "" : '<p class="err">비밀번호 미설정 / No password set</p>';
+  return new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>V1 Timer</title><meta name="robots" content="noindex">
+<style>
+/* same font and six color tokens as the timer page */
+@font-face{font-family:"D2Coding";src:url("/fonts/d2coding-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"D2Coding";src:url("/fonts/d2coding-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--bg:#0c0c0d;--surface:#161617;--raised:#262628;--text:#ededee;--muted:#8e8e93;--accent:#ffb340}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:15px/1.5 "D2Coding","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,monospace;word-break:keep-all;overflow-wrap:anywhere;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+form{width:min(380px,100%);display:grid;gap:14px;background:var(--surface);border:1px solid var(--raised);border-radius:16px;padding:24px 20px}
+h1{margin:0;font-size:19px;line-height:1.35;text-wrap:balance}
+p{margin:0;color:var(--muted);font-size:14px;text-wrap:pretty}
+.pair{display:grid;gap:4px}
+.nw{white-space:nowrap}
+label{font-size:13.5px;color:var(--muted)}
+input{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:10px;border:1px solid var(--raised);background:var(--bg);color:var(--text)}
+input:focus{outline:none;border-color:var(--accent)}
+button{font:inherit;font-weight:700;font-size:16px;padding:12px;border-radius:10px;border:0;background:var(--accent);color:var(--bg);cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.err{color:var(--accent);min-height:1.5em}
+</style></head><body>
+<form id="f"><h1>V1 Timer</h1>
+${note}
+<div class="pair"><label for="pw">비밀번호 / Password</label><input id="pw" type="password" autocomplete="current-password" required autofocus></div>
+<button id="go" type="submit">입장 / Enter</button><p class="err" id="err" role="alert"></p></form>
+<script>
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const go=document.getElementById('go'),err=document.getElementById('err');go.disabled=true;err.textContent='';
+try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('pw').value})});const j=await r.json().catch(()=>({}));
+if(j.ok){location.reload();return;}err.textContent=j.error||'입장 실패 / Failed';}catch(x){err.textContent='연결 실패 / Offline';}go.disabled=false;});
+</script></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -22,15 +112,18 @@ export class Room extends DurableObject {
   async fetch(request) {
     if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket only", { status: 426 });
     if (this.ctx.getWebSockets().length >= MAX_SOCKETS) return new Response("Room full", { status: 503 });
+    // Set by the Worker after checking the cookie; the Room is not reachable any other way.
+    const role = request.headers.get("X-Vone-Role") === "operator" ? "operator" : "participant";
     const pair = new WebSocketPair();
-    this.ctx.acceptWebSocket(pair[1]);
+    this.ctx.acceptWebSocket(pair[1], [role]); // the tag survives hibernation
     const doc = await this.loadDoc();
-    pair[1].send(JSON.stringify({ t: "init", d: doc, n: this.ctx.getWebSockets().length }));
+    pair[1].send(JSON.stringify({ t: "init", d: doc, n: this.ctx.getWebSockets().length, r: role }));
     this.broadcast({ t: "count", n: this.ctx.getWebSockets().length }, pair[1]);
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
 
   async webSocketMessage(ws, raw) {
+    if (!this.ctx.getTags(ws).includes("operator")) return; // participants only watch
     if (typeof raw !== "string" || raw.length > MAX_MESSAGE) return;
     let msg;
     try { msg = JSON.parse(raw); } catch { return; }
@@ -73,11 +166,33 @@ export default {
     if (url.pathname === "/api/time") {
       return Response.json({ utc: Date.now() }, { headers: { "Cache-Control": "no-store" } });
     }
+    if (url.pathname === "/api/login") return login(request, env);
+    if (url.pathname === "/api/logout") {
+      return new Response(null, { status: 303, headers: { Location: "/", "Set-Cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` } });
+    }
+
+    const role = await roleOf(request, env);
+    if (url.pathname === "/api/me") {
+      return Response.json({ role }, { status: role ? 200 : 401, headers: { "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/api/ws") {
+      if (!role) return new Response("Unauthorized", { status: 401 });
       const room = url.searchParams.get("room") || "";
       const name = /^[A-Za-z0-9_-]{1,40}$/.test(room) ? room : "main";
-      return env.ROOM.get(env.ROOM.idFromName(name)).fetch(request);
+      const headers = new Headers(request.headers);
+      headers.set("X-Vone-Role", role);
+      return env.ROOM.get(env.ROOM.idFromName(name)).fetch(new Request(request, { headers }));
     }
-    return new Response("Not found", { status: 404 });
+    if (url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+
+    // Page and voice files are only served after login. Fonts are public: the login screen uses them too.
+    if (!role && !url.pathname.startsWith("/fonts/")) {
+      const wantsPage = request.method === "GET" && (request.headers.get("Accept") || "").includes("text/html");
+      return wantsPage ? loginPage(env) : new Response("Unauthorized", { status: 401 });
+    }
+    const res = await env.ASSETS.fetch(request);
+    const out = new Response(res.body, res);
+    out.headers.set("Cache-Control", "private, no-cache"); // never let a shared cache hand the page to someone else
+    return out;
   },
 };

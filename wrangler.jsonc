@@ -6,12 +6,19 @@
   // 서비스를 잠시 내리려면 workers_dev를 false로 바꾸고 `pnpm exec wrangler deploy`
   "workers_dev": true,
   "preview_urls": false,
+  // 페이지와 음성 파일도 로그인한 사람에게만 내보내도록 모든 요청을 Worker가 먼저 받습니다.
   "assets": {
     "directory": "./public",
-    "run_worker_first": ["/api/*"]
+    "binding": "ASSETS",
+    "run_worker_first": true
   },
   "durable_objects": {
     "bindings": [{ "name": "ROOM", "class_name": "Room" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  // 비밀번호 대입 방지: IP당 1분에 5번까지 로그인 시도
+  "ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }]
+  // 비밀값(코드에 넣지 않음): OPERATOR_PASSWORD, PARTICIPANT_PASSWORD, SESSION_SECRET
+  //   pnpm exec wrangler secret put OPERATOR_PASSWORD
+  // 로컬 테스트용 값은 .dev.vars 파일에 둡니다(저장소에 올라가지 않음).
 }
