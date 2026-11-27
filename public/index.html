@@ -207,15 +207,14 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 .lrow.done{opacity:.45}
 .lrow .eta{color:var(--muted)}
 
+/* column wrappers only matter on a wide operator screen; elsewhere they vanish and this order applies */
+.col-left,.col-right{display:contents}
+.now{order:1}#rallyCards{order:2}.control{order:3}#hero{order:4}#listCard{order:5}#setCard{order:6}
 /* ---- operator on a PC (Full HD): six rally cards in two columns on the left, the shared view on the right ---- */
 @media (min-width:1100px){
-  body.op main{max-width:1840px;grid-template-columns:minmax(0,1.75fr) minmax(380px,1fr);grid-template-areas:"cards now" "cards hero" "cards list" "ctl set";align-items:start;column-gap:16px}
-  body.op .now{grid-area:now}
-  body.op #rallyCards{grid-area:cards;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  body.op .control{grid-area:ctl}
-  body.op #hero{grid-area:hero}
-  body.op #listCard{grid-area:list}
-  body.op #setCard{grid-area:set}
+  body.op main{max-width:1840px;grid-template-columns:minmax(0,1.75fr) minmax(380px,1fr);align-items:start;column-gap:16px}
+  body.op .col-left,body.op .col-right{display:grid;gap:12px;align-content:start;min-width:0}
+  body.op #rallyCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   body.op .remain{height:150px;font-size:110px}
   body.op .hero[data-state="focus"] .remain{font-size:140px}
   body.op .clock{font-size:40px}
@@ -249,7 +248,19 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 </head>
 <body>
 <main>
+  <!-- On a PC the operator page has two independent columns, so the Switching button never moves when the list grows.
+       On phones (and for users) the wrappers disappear and the cards keep their single-column order. -->
+  <div class="col-left">
+  <!-- operator only: one card per enemy rally (name, Start, live rally time with corrections, march time) -->
+  <div class="rally-cards" id="rallyCards"></div>
 
+  <!-- operator only -->
+  <section class="panel op-card control" hidden aria-label="Switching">
+    <button type="button" class="btn switching" id="emgBtn">Switching</button>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+  </div>
+  <div class="col-right">
   <section class="panel now" aria-labelledby="clockTitle">
     <div class="now-row">
     <div class="now-left">
@@ -272,15 +283,6 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
       <button type="button" class="op-only" data-offset="1000" title="게임 시계 +1초 / Clock +1 s">+1</button>
     </div>
     </div></div>
-  </section>
-
-  <!-- operator only: one card per enemy rally (name, Start, live rally time with corrections, march time) -->
-  <div class="rally-cards" id="rallyCards"></div>
-
-  <!-- operator only -->
-  <section class="panel op-card control" hidden aria-label="Switching">
-    <button type="button" class="btn switching" id="emgBtn">Switching</button>
-    <div class="msg" id="msg" role="status"></div>
   </section>
 
   <!-- everyone: the next arrival, big -->
@@ -311,7 +313,7 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
       <div class="grp plus"><button type="button" class="pill-btn" data-set="1">+1s</button><button type="button" class="pill-btn" data-set="10">+10s</button></div>
     </div>
   </section>
-
+  </div>
 </main>
 <div class="alert-banner" id="alertBanner" role="alert" hidden>SWITCHING</div>
 <button type="button" class="pill app-pill" id="appPill" disabled>V1 Timer<span id="roomName"></span><span id="rolePart" hidden><span class="sep">&nbsp;/&nbsp;</span><span class="role" id="roleText"></span></span></button>
