@@ -166,40 +166,7 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 .alert-banner{position:fixed;left:0;right:0;top:0;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));background:var(--accent);color:var(--bg);font-weight:700;font-size:22px;letter-spacing:.2em;text-align:center;animation:blink .5s steps(2,end) infinite}
 @keyframes blink{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.alert-banner{animation:none}}
-/* ---- multi rally (R1-R4) ---- */
-.rally-cards{display:grid;gap:12px}
-.rcard{gap:10px;padding:12px}
-.rcard.on{border-color:var(--accent)}
-.rtop{display:grid;grid-template-columns:2.2em minmax(0,1fr) 6.4em;gap:8px;align-items:center}
-.rtop .rid{font-weight:700;color:var(--muted);text-align:center}
-.rtop .rname{min-width:0;width:100%;font-weight:700;font-size:16px;background:var(--bg);border:1px solid var(--raised);border-radius:9px;padding:9px 10px}
-.rtop .rname:focus{border-color:var(--accent);outline:none}
-.rtop .btn{min-height:44px;padding:6px 8px}
-.rtop .btn.stop{background:var(--raised);color:var(--text)}
-.rlive{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.rlive .k{font-size:13px;color:var(--muted)}
-.rlive .v{font-weight:700;font-size:30px;line-height:1.1}
-.rlive .v .t{font-size:.55em;color:var(--muted)}
-.rlive .eta{font-size:13px;color:var(--muted)}
-/* march: label, mm:ss and four small buttons on one line */
-.rmarch{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px;align-items:center}
-.rmarch .k{font-size:13px;color:var(--muted)}
-.rmarch .mmss{gap:3px}
-.rmarch .mmss input{font-size:16px;padding:6px 1px;width:2.3em}
-.rmarch .mmss .colon{font-size:16px}
-.rmarch .steps{gap:4px}
-.rmarch .steps button{padding:7px 0;font-size:12.5px;border-radius:7px}
 .lrow .rid{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rallies{display:grid;gap:8px}
-.rrow{display:grid;grid-template-columns:2.6em minmax(0,1fr) 6.2em;gap:8px;align-items:center;padding:6px;border-radius:12px;background:var(--bg);border:1.5px solid transparent;cursor:pointer}
-.rrow.sel{border-color:var(--accent)}
-.rrow .rid{font-weight:700;font-size:17px;text-align:center}
-.rrow .rinfo{display:grid;gap:0;min-width:0}
-.rrow .rmain{font-weight:700;font-size:22px;line-height:1.15}
-.rrow .rmain .t{font-size:.6em;color:var(--muted)}
-.rrow .rsub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rrow .btn{min-height:48px;padding:6px 8px}
-.rrow .btn.stop{background:var(--raised);color:var(--text)}
 .edit-sec{display:grid;gap:8px;border-top:1px solid var(--raised);padding-top:12px}
 .edit-sec:first-child{border-top:0;padding-top:0}
 .edit-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -222,12 +189,13 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 
 /* column wrappers only matter on a wide operator screen; elsewhere they vanish and this order applies */
 .col-left,.col-right{display:contents}
-.now{order:1}#rallyCards{order:2}.control{order:3}#hero{order:4}#listCard{order:5}#setCard{order:6}
+.now{order:1}.control{order:2}#rallyPanel{order:6}#hero{order:4}#listCard{order:5}#setupCard{order:7}
+body.op #rallyPanel{order:3}
 /* ---- operator on a PC (Full HD): six rally cards in two columns on the left, the shared view on the right ---- */
 @media (min-width:1100px){
   body.op main{max-width:1840px;grid-template-columns:minmax(0,1.75fr) minmax(380px,1fr);align-items:start;column-gap:16px}
   body.op .col-left,body.op .col-right{display:grid;gap:12px;align-content:start;min-width:0}
-  body.op #rallyCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  body.op #rpBody{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
   body.op .remain{height:150px;font-size:110px}
   body.op .hero[data-state="focus"] .remain{font-size:140px}
   body.op .clock{font-size:40px}
@@ -259,7 +227,7 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 }
 
 /* participant password card */
-#ppCard{order:7}
+#ppCard{order:8}
 .pp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .pp-row .btn{min-height:44px;padding:6px 14px}
 .pp-row .btn.confirm{background:var(--text);color:var(--bg)}
@@ -267,6 +235,59 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
 #ppCard .msg:empty{display:none}
 #ppInput{min-width:0;width:100%;font-weight:700;font-size:16px;background:var(--bg);border:1px solid var(--raised);border-radius:9px;padding:9px 10px}
 #ppInput:focus{border-color:var(--accent);outline:none}
+
+/* ---- v3: sides, the Rallying panel, the Setup table ---- */
+:root{--state:#4cd07d;--kor:#5aa9ff}
+.sd{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--text);flex:none;margin-right:6px;vertical-align:1px}
+[data-side="state"] .sd{background:var(--state)}[data-side="kor"] .sd{background:var(--kor)}
+[data-side="state"] .nm{color:var(--state)}[data-side="kor"] .nm{color:var(--kor)}
+.rp-head{display:flex;align-items:center;gap:10px}
+.rp-head .fold{display:none}
+.rp-count{color:var(--muted);font-size:13px}
+.rp-body{display:grid;gap:8px}
+.rp-body[hidden]{display:none}
+body:not(.op) .rp-head .fold{display:inline-block}
+.rrow2{display:grid;gap:8px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--raised)}
+.rrow2.on{border-color:color-mix(in srgb,var(--accent) 70%,var(--raised))}
+.rh{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.rh .who{min-width:0;display:grid}
+.rh .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh .st{font-size:12px;color:var(--muted)}
+.rh .tm{font-weight:700;font-size:24px;line-height:1.1;text-align:right}
+.rh .tm .t{font-size:.55em;color:var(--muted)}
+.rh .btn{min-height:40px;padding:6px 10px;font-size:14px}
+.rh .btn.stop{background:var(--raised);color:var(--text)}
+.rsteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.rsteps .grp{display:contents}
+.rsteps .pill-btn{padding:6px 0;font-size:12px;min-width:0}
+.rrow2,.rh .who{min-width:0}
+@media (max-width:360px){.rh{gap:6px}.rh .tm{font-size:20px}.rh .btn{padding:6px 8px;font-size:13px}}
+.setup-foot .stepper{max-width:440px}
+body:not(.op) .rh{grid-template-columns:minmax(0,1fr) auto}
+/* setup table */
+.setup{display:grid;gap:6px}
+.srow{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto;grid-template-areas:"id name march side";gap:8px;align-items:center}
+.srow .sid{grid-area:id;color:var(--muted);font-weight:700;font-size:13px}
+.srow .sname{grid-area:name;min-width:0;width:100%;font-weight:700;font-size:15px;background:var(--bg);border:1px solid var(--raised);border-radius:8px;padding:7px 9px}
+.srow .sname:focus{border-color:var(--accent);outline:none}
+.seg{grid-area:side;display:inline-flex;border:1px solid var(--raised);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:5px 8px;cursor:pointer;white-space:nowrap}
+@media (max-width:360px){.seg button{padding:5px 6px;font-size:11.5px}.smarch .mmss input{width:2em;font-size:14px}.smarch .pill-btn{padding:4px 6px}}
+.seg button[aria-pressed="true"][data-side="enemy"]{background:var(--raised);color:var(--text)}
+.seg button[aria-pressed="true"][data-side="state"]{background:color-mix(in srgb,var(--state) 22%,var(--surface));color:var(--state)}
+.seg button[aria-pressed="true"][data-side="kor"]{background:color-mix(in srgb,var(--kor) 22%,var(--surface));color:var(--kor)}
+.smarch{grid-area:march;display:flex;align-items:center;gap:4px}
+.smarch .mmss{gap:2px}
+.smarch .mmss input{font-size:15px;padding:5px 1px;width:2.3em}
+.smarch .mmss .colon{font-size:15px}
+.smarch .pill-btn{padding:4px 7px}
+.setup-foot{display:grid;gap:8px;border-top:1px solid var(--raised);padding-top:10px}
+@media (max-width:640px){
+  .srow{grid-template-columns:2.2em minmax(0,1fr) auto;grid-template-areas:"id name name" "march march side";column-gap:8px;row-gap:6px;padding-bottom:8px;border-bottom:1px solid var(--raised)}
+  .smarch{justify-self:start}.seg{justify-self:end}
+}
+.lrow .rid .sd{margin-right:5px}
+.lrow .gap.after{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -274,13 +295,32 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
   <!-- On a PC the operator page has two independent columns, so the Switching button never moves when the list grows.
        On phones (and for users) the wrappers disappear and the cards keep their single-column order. -->
   <div class="col-left">
-  <!-- operator only: one card per enemy rally (name, Start, live rally time with corrections, march time) -->
-  <div class="rally-cards" id="rallyCards"></div>
-
-  <!-- operator only -->
+  <!-- operator only: Switching on top, where it is quickest to reach -->
   <section class="panel op-card control" hidden aria-label="Switching">
     <button type="button" class="btn switching" id="emgBtn">Switching</button>
     <div class="msg" id="msg" role="status"></div>
+  </section>
+
+  <!-- everyone: the rallies as they run. Users see the running ones (folded menu) to compare with the game and tell the
+       operator; the operator sees every named rally with Start/Stop and corrections -->
+  <section class="panel" id="rallyPanel" hidden aria-labelledby="rpTitle">
+    <div class="rp-head"><button type="button" class="fold" id="rpFold" aria-expanded="true" aria-controls="rpBody" title="펼치기·접기 / Show or hide">▶</button>
+      <span class="lbl card-title" id="rpTitle">Rallying</span><span class="rp-count" id="rpCount"></span></div>
+    <div class="rp-body" id="rpBody"></div>
+  </section>
+
+  <!-- operator only: set once before the fight (name, side, march time) and the start value for every rally -->
+  <section class="panel op-card" id="setupCard" hidden aria-labelledby="setupTitle">
+    <span class="lbl card-title" id="setupTitle">Setup</span>
+    <div class="setup" id="setupRows"></div>
+    <div class="setup-foot">
+      <span class="lbl" id="setTitle">Rally time set (all)</span>
+      <div class="stepper small" aria-label="Rally time set">
+        <div class="grp minus"><button type="button" class="pill-btn" data-set="-10">−10s</button><button type="button" class="pill-btn" data-set="-1">−1s</button></div>
+        <span class="mmss"><input id="waitMin" inputmode="numeric" maxlength="3" aria-label="Rally time set minutes"><span class="colon">:</span><input id="waitSec" inputmode="numeric" maxlength="2" aria-label="Rally time set seconds"></span>
+        <div class="grp plus"><button type="button" class="pill-btn" data-set="1">+1s</button><button type="button" class="pill-btn" data-set="10">+10s</button></div>
+      </div>
+    </div>
   </section>
   </div>
   <div class="col-right">
@@ -327,16 +367,6 @@ body{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))}
     <div class="list" id="list"></div>
   </section>
 
-  <!-- operator only: the rally time every Start begins from (the enemy rally normally opens at 5:00) -->
-  <section class="panel op-card" id="setCard" hidden aria-labelledby="setTitle">
-    <span class="lbl card-title" id="setTitle">Rally time set (all)</span>
-    <div class="stepper small" aria-label="Rally time set">
-      <div class="grp minus"><button type="button" class="pill-btn" data-set="-10">−10s</button><button type="button" class="pill-btn" data-set="-1">−1s</button></div>
-      <span class="mmss"><input id="waitMin" inputmode="numeric" maxlength="3" aria-label="Rally time set minutes"><span class="colon">:</span><input id="waitSec" inputmode="numeric" maxlength="2" aria-label="Rally time set seconds"></span>
-      <div class="grp plus"><button type="button" class="pill-btn" data-set="1">+1s</button><button type="button" class="pill-btn" data-set="10">+10s</button></div>
-    </div>
-  </section>
-
   <!-- operator only: change the participant password; every participant is sent back to the login screen -->
   <section class="panel op-card" id="ppCard" hidden aria-labelledby="ppTitle">
     <div class="edit-head"><span class="lbl card-title" id="ppTitle">Participant password</span><span class="pp-when" id="ppWhen"></span></div>
@@ -367,11 +397,13 @@ const ROOM=(()=>{const r=new URLSearchParams(location.search).get('room')||'';re
    r1..r4: one enemy rally each {set: rally time in s (start value), march: leader march time in s,
            pressedUtc: game UTC ms when Start was pressed (null = idle), arrival: game UTC ms (null = idle)}
    wosOffsetMs: game clock minus server UTC. alert: {at, id} when an operator pressed Switching. */
-const IDS=['r1','r2','r3','r4','r5','r6'];
-const blank=()=>({name:'',set:300,march:40,pressedUtc:null,arrival:null});
+const IDS=Array.from({length:12},(_,i)=>'r'+(i+1)); // R1..R12
+const SIDES=['enemy','state','kor'],SIDE_LABEL={enemy:'Enemy',state:'State',kor:'Hold'}; // 'kor' stays the stored value; only the label changed
+const blank=()=>({name:'',side:'enemy',set:300,march:40,pressedUtc:null,arrival:null});
+const isEnemy=id=>S[id].side==='enemy'; // only enemy rallies drive the big timer, the countdown voice and the gaps
 const label=id=>S[id].name||id.toUpperCase(); // the enemy rally leader's name, or R1..R4
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={r1:blank(),r2:blank(),r3:blank(),r4:blank(),r5:blank(),r6:blank(),wosOffsetMs:0,alert:null};
+const S={wosOffsetMs:0,alert:null};for(const id of IDS)S[id]=blank();
 const ARRIVED_SHOW=10000; // an arrived rally stays on the list for 10 s as "Arrived"
 let role=LIVE?null:'operator',previewUser=false;
 const isOperator=()=>role==='operator';
@@ -416,13 +448,14 @@ const running=(r,now)=>r.arrival!=null&&r.arrival>now;
 const shown=(r,now)=>r.arrival!=null&&r.arrival>now-ARRIVED_SHOW;
 // every rally still on screen, in arrival order (ties keep R1 before R2)
 function ordered(now){return IDS.filter(id=>shown(S[id],now)).sort((a,b)=>S[a].arrival-S[b].arrival||IDS.indexOf(a)-IDS.indexOf(b));}
-function nextUp(now){return IDS.filter(id=>running(S[id],now)).sort((a,b)=>S[a].arrival-S[b].arrival||IDS.indexOf(a)-IDS.indexOf(b))[0]||null;}
+function nextUp(now){return IDS.filter(id=>running(S[id],now)&&isEnemy(id)).sort((a,b)=>S[a].arrival-S[b].arrival||IDS.indexOf(a)-IDS.indexOf(b))[0]||null;}
 
 /* ---------- operator actions ---------- */
 let msgTimer=0;
 function say(text,warn){const m=$('msg');m.textContent=text;m.className='msg'+(warn?' warn':'');clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.textContent='';},6000);}
 function startRally(id){const r=S[id],n=gameNow();r.pressedUtc=n;r.arrival=n+(r.set+r.march)*1000;push(id);say(`${label(id)} started`);}
 function stopRally(id){const r=S[id];r.pressedUtc=null;r.arrival=null;cancelStale(gameNow());push(id);say(`${label(id)} stopped`);}
+function setSide(id,v){if(!SIDES.includes(v))return;S[id].side=v;push(id);}
 function setName(id,v){S[id].name=String(v).replace(/[<>]/g,'').trim().slice(0,16);push(id);}
 function rallyLeft(r,now){return Math.max(0,r.arrival-r.march*1000-now);} // live rally time until departure
 // A correction moves the whole rally (departure and arrival) by exactly the step, while rallying and after departure alike.
@@ -449,7 +482,7 @@ function apply(d){
   if('alert' in d){S.alert=d.alert;switching(d.alert);}
   if(Number.isFinite(d.wosOffsetMs))S.wosOffsetMs=Math.max(-5000,Math.min(5000,Math.round(d.wosOffsetMs/100)*100));
   for(const id of IDS)if(id in d){const x=d[id]||{},n=v=>Number.isFinite(v)?v:null,int=(v,def)=>Number.isFinite(v)?Math.max(0,Math.min(5999,Math.round(v))):def;
-    S[id]={name:String(x.name??'').replace(/[<>]/g,'').trim().slice(0,16),set:int(x.set,300),march:int(x.march,40),pressedUtc:n(x.pressedUtc),arrival:n(x.arrival)};}
+    S[id]={name:String(x.name??'').replace(/[<>]/g,'').trim().slice(0,16),side:SIDES.includes(x.side)?x.side:'enemy',set:int(x.set,300),march:int(x.march,40),pressedUtc:n(x.pressedUtc),arrival:n(x.arrival)};}
   render();
 }
 function connect(){
@@ -512,7 +545,7 @@ const done=new Set();
 function scheduleVoice(now){
   if(done.size>800)done.clear();
   cancelStale(now);
-  const live=IDS.filter(id=>running(S[id],now)).map(id=>({id,arr:S[id].arrival,dep:S[id].arrival-S[id].march*1000,pressed:S[id].pressedUtc,sig:Math.round(S[id].arrival-S.wosOffsetMs)})).sort((a,b)=>a.arr-b.arr);
+  const live=IDS.filter(id=>running(S[id],now)&&isEnemy(id)).map(id=>({id,arr:S[id].arrival,dep:S[id].arrival-S[id].march*1000,pressed:S[id].pressedUtc,sig:Math.round(S[id].arrival-S.wosOffsetMs)})).sort((a,b)=>a.arr-b.arr);
   live.forEach((r,i)=>{
     // countdown: a second belongs to the rally that arrives next at that moment, so after one lands the count continues for the next
     const left=r.arr-now;
@@ -534,7 +567,7 @@ function scheduleVoice(now){
 }
 // "Timer set" when a rally is started; "Timing edited." 1.2 s after an arrival moved. Clock offset moves are not edits.
 let annReady=false,ann={},setTimer=0,editTimer=0;
-const annSig=id=>{const r=S[id];return r.arrival==null?null:[Math.round(r.pressedUtc-S.wosOffsetMs),Math.round(r.arrival-S.wosOffsetMs)];};
+const annSig=id=>{const r=S[id];return r.arrival==null||!isEnemy(id)?null:[Math.round(r.pressedUtc-S.wosOffsetMs),Math.round(r.arrival-S.wosOffsetMs)];};
 function annBaseline(){for(const id of IDS)ann[id]=annSig(id);annReady=true;}
 function announce(){
   if(!annReady)return;let started=false,edited=false;const now=gameNow();
@@ -564,46 +597,54 @@ function renderStatic(){
   $('offsetText').textContent=S.wosOffsetMs?signed(S.wosOffsetMs):'0.0';$('offsetText').classList.toggle('set',!!S.wosOffsetMs);
   const act=document.activeElement,put=(el,v)=>{if(el&&el!==act&&el.value!==v)el.value=v;};
   put($('waitMin'),pad(Math.floor(S.r1.set/60)));put($('waitSec'),pad(S.r1.set%60));
-  for(const id of IDS){const r=S[id];put($(`name-${id}`),r.name);put($(`mm-${id}`),pad(Math.floor(r.march/60)));put($(`ms-${id}`),pad(r.march%60));}
+  for(const id of IDS){const r=S[id];put($(`name-${id}`),r.name);put($(`mm-${id}`),pad(Math.floor(r.march/60)));put($(`ms-${id}`),pad(r.march%60));
+    $(`srow-${id}`).querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.side===r.side)));}
 }
-function render(){renderLive();renderStatic();announce();}
-// Cards are built once and only their text changes, so a tap on Start is never lost to a re-render.
+function render(){renderLive();renderStatic();applyRp();announce();}
+// Rows are built once and only their text changes, so a tap on Start is never lost to a re-render.
+const dotName=id=>`<span class="sd"></span><span class="nm">${escH(label(id))}</span>`;
 function buildRallies(){
-  $('rallyCards').innerHTML=IDS.map(id=>`<section class="panel op-card rcard" hidden id="card-${id}" aria-label="${id.toUpperCase()}">
-    <div class="rtop"><span class="rid">${id.toUpperCase()}</span>
-      <input class="rname" id="name-${id}" maxlength="16" placeholder="${id.toUpperCase()} name" aria-label="${id.toUpperCase()} rally leader name" autocomplete="off">
-      <button type="button" class="btn primary" id="btn-${id}" data-act="start" data-id="${id}">▶ Start</button></div>
-    <div class="rlive"><span class="k" id="k-${id}">Rally</span><span class="eta" id="eta-${id}"></span></div>
-    <div class="stepper" aria-label="${id.toUpperCase()} rally time">
-      <div class="grp minus">${[[-10000,'−10s'],[-1000,'−1s'],[-100,'−0.1s']].map(([d,t])=>`<button type="button" class="pill-btn" data-id="${id}" data-wait="${d}">${t}</button>`).join('')}</div>
-      <span class="v num" id="v-${id}"></span>
-      <div class="grp plus">${[[100,'+0.1s'],[1000,'+1s'],[10000,'+10s']].map(([d,t])=>`<button type="button" class="pill-btn" data-id="${id}" data-wait="${d}">${t}</button>`).join('')}</div>
-    </div>
-    <div class="rlive"><span class="k">March</span></div>
-    <div class="stepper small" aria-label="${id.toUpperCase()} march time">
-      <div class="grp minus">${[[-10,'−10s'],[-1,'−1s']].map(([d,t])=>`<button type="button" class="pill-btn" data-id="${id}" data-march="${d}">${t}</button>`).join('')}</div>
+  $('rpBody').innerHTML=IDS.map(id=>`<div class="rrow2" id="row-${id}" data-side="enemy" hidden>
+    <div class="rh"><span class="who"><span class="nmline" id="rn-${id}"></span><span class="st" id="rs-${id}"></span></span>
+      <span class="tm num" id="rt-${id}"></span>
+      <button type="button" class="btn primary op-only" id="btn-${id}" data-act="start" data-id="${id}">▶ Start</button></div>
+    <div class="rsteps op-only">
+      <div class="grp">${[[-10000,'−10s'],[-1000,'−1s'],[-100,'−0.1s']].map(([d,t])=>`<button type="button" class="pill-btn" data-id="${id}" data-wait="${d}">${t}</button>`).join('')}</div>
+      <div class="grp">${[[100,'+0.1s'],[1000,'+1s'],[10000,'+10s']].map(([d,t])=>`<button type="button" class="pill-btn" data-id="${id}" data-wait="${d}">${t}</button>`).join('')}</div>
+    </div></div>`).join('');
+  $('setupRows').innerHTML=IDS.map(id=>`<div class="srow" id="srow-${id}">
+    <span class="sid">${id.toUpperCase()}</span>
+    <input class="sname" id="name-${id}" maxlength="16" placeholder="Name" aria-label="${id.toUpperCase()} rally leader name" autocomplete="off">
+    <span class="smarch"><button type="button" class="pill-btn" data-id="${id}" data-march="-1">−1</button>
       <span class="mmss"><input id="mm-${id}" data-id="${id}" class="march-in" inputmode="numeric" maxlength="3" aria-label="${id.toUpperCase()} march minutes"><span class="colon">:</span><input id="ms-${id}" data-id="${id}" class="march-in" inputmode="numeric" maxlength="2" aria-label="${id.toUpperCase()} march seconds"></span>
-      <div class="grp plus">${[[1,'+1s'],[10,'+10s']].map(([d,t])=>`<button type="button" class="pill-btn" data-id="${id}" data-march="${d}">${t}</button>`).join('')}</div>
-    </div>
-  </section>`).join('');
+      <button type="button" class="pill-btn" data-id="${id}" data-march="1">+1</button></span>
+    <span class="seg" role="group" aria-label="${id.toUpperCase()} side">${SIDES.map(s=>`<button type="button" data-id="${id}" data-side="${s}" aria-pressed="${s==='enemy'}">${SIDE_LABEL[s]}</button>`).join('')}</span>
+  </div>`).join('');
 }
+// Operator: every named rally (and any still running). User: only the running ones, folded by default.
 function renderRallies(now){
-  if(!canEdit())return;
-  for(const id of IDS){const r=S[id],run=running(r,now),gone=!run&&shown(r,now),rl=run?rallyLeft(r,now):0; // gone: arrived within the last 10 s
-    setHTML(`k-${id}`,run?(rl>0?'Rallying':'Marching'):gone?'Arrived':'Rally (set)');
-    setHTML(`v-${id}`,run?(rl>0?mmsst(rl):mmsst(r.arrival-now)):mmss(r.set));
-    setHTML(`eta-${id}`,run?`Departure ${hms(r.arrival-r.march*1000)} · Arrival ${hms(r.arrival)}`:'Press Start when this rally opens');
-    const b=$(`btn-${id}`),act=run?'stop':'start';
-    if(b.dataset.act!==act){b.dataset.act=act;b.className='btn '+(run?'stop':'primary');b.textContent=run?'■ Stop':'▶ Start';}
-    $(`card-${id}`).classList.toggle('on',run);
-    const off=!run;$(`card-${id}`).querySelectorAll('[data-wait]').forEach(x=>{if(x.disabled!==off)x.disabled=off;});}
+  const op=canEdit();let shownCount=0;
+  for(const id of IDS){const r=S[id],run=running(r,now),gone=!run&&shown(r,now),rl=run?rallyLeft(r,now):0;
+    const vis=op?(!!r.name||run||gone):run;const row=$(`row-${id}`);
+    if(row.hidden!==!vis)row.hidden=!vis;if(!vis)continue;shownCount++;
+    if(row.dataset.side!==r.side)row.dataset.side=r.side;row.classList.toggle('on',run);
+    setHTML(`rn-${id}`,dotName(id));
+    setHTML(`rs-${id}`,run?(rl>0?'Rallying':'Marching'):gone?'Arrived':`Ready · march ${mmss(r.march)}`);
+    setHTML(`rt-${id}`,run?(rl>0?mmsst(rl):mmsst(r.arrival-now)):gone?'—':mmss(r.set));
+    if(op){const b=$(`btn-${id}`),act=run?'stop':'start';
+      if(b.dataset.act!==act){b.dataset.act=act;b.className='btn op-only '+(run?'stop':'primary');b.textContent=run?'■ Stop':'▶ Start';}
+      row.querySelectorAll('[data-wait]').forEach(x=>{if(x.disabled!==!run)x.disabled=!run;});}}
+  $('rallyPanel').hidden=!op&&!shownCount;
+  setHTML('rpCount',op?'':`(${shownCount})`);
 }
 function renderList(now){
   const ids=ordered(now);$('listCard').hidden=!ids.length;if(!ids.length)return;
-  const nx=nextUp(now);let html='<div class="lrow head"><span></span><span>ETA (UTC)</span><span>Left</span><span class="gap">Gap</span></div>',prev=null;
-  for(const id of ids){const r=S[id],left=r.arrival-now,arrived=left<=0,gap=prev==null?null:(r.arrival-prev)/1000;prev=r.arrival;
-    html+=`<div class="lrow${arrived?' done':''}${id===nx?' next':''}"><span class="rid">${escH(label(id))}</span><span class="eta num">${hms(r.arrival)}</span>`+
-      `<span class="left num">${arrived?'Arrived':mmsst(left)}</span><span class="gap num${gap!=null&&gap>=5?' wide':''}">${gap==null?'—':'+'+gap.toFixed(1)}</span></div>`;}
+  const nx=nextUp(now);let html='<div class="lrow head"><span></span><span>ETA (UTC)</span><span>Left</span><span class="gap">Gap</span></div>',prevEnemy=null;
+  for(const id of ids){const r=S[id],left=r.arrival-now,arrived=left<=0,enemy=isEnemy(id);
+    const gap=prevEnemy==null?null:(r.arrival-prevEnemy)/1000;if(enemy)prevEnemy=r.arrival;
+    const gapCls=enemy?(gap!=null&&gap>=5?' wide':''):' after';
+    html+=`<div class="lrow${arrived?' done':''}${id===nx?' next':''}" data-side="${r.side}"><span class="rid">${dotName(id)}</span><span class="eta num">${hms(r.arrival)}</span>`+
+      `<span class="left num">${arrived?'Arrived':mmsst(left)}</span><span class="gap num${gapCls}">${gap==null?'—':'+'+gap.toFixed(1)}</span></div>`;}
   setHTML('list',html);
 }
 function frame(){
@@ -628,18 +669,26 @@ function frame(){
 }
 
 /* ---------- wiring ---------- */
-$('rallyCards').addEventListener('click',e=>{
+$('rpBody').addEventListener('click',e=>{
   if(!canEdit())return;const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;
   if(b.dataset.act){b.dataset.act==='stop'?stopRally(id):startRally(id);return;}
   if(b.dataset.wait)nudge(id,Number(b.dataset.wait));
-  else if(b.dataset.march)setMarch(id,S[id].march+Number(b.dataset.march));
 });
 const clean=(el,n)=>{const v=el.value.replace(/\D/g,'').slice(0,n);if(v!==el.value)el.value=v;};
-$('rallyCards').addEventListener('input',e=>{const t=e.target;if(t.classList.contains('march-in'))clean(t,t.id.startsWith('mm-')?3:2);});
-$('rallyCards').addEventListener('change',e=>{if(!canEdit())return;const t=e.target,id=t.dataset.id||t.id.slice(5);
-  if(t.classList.contains('rname')){setName(t.id.slice(5),t.value);return;}
+$('setupRows').addEventListener('click',e=>{
+  if(!canEdit())return;const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;
+  if(b.dataset.side)setSide(id,b.dataset.side);
+  else if(b.dataset.march)setMarch(id,S[id].march+Number(b.dataset.march));
+});
+$('setupRows').addEventListener('input',e=>{const t=e.target;if(t.classList.contains('march-in'))clean(t,t.id.startsWith('mm-')?3:2);});
+$('setupRows').addEventListener('change',e=>{if(!canEdit())return;const t=e.target,id=t.dataset.id||t.id.slice(5);
+  if(t.classList.contains('sname')){setName(t.id.slice(5),t.value);return;}
   if(t.classList.contains('march-in')){const s=sec($(`mm-${id}`).value,$(`ms-${id}`).value);if(!Number.isFinite(s)){say('Seconds 00–59',true);render();return;}setMarch(id,s);}});
-$('rallyCards').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur();});
+$('setupRows').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur();});
+// users fold the Rallying panel; remembered on this device
+let rpFolded=true;try{rpFolded=localStorage.getItem('v1-rp')!=='0';}catch(e){}
+function applyRp(){const fold=!canEdit()&&rpFolded;$('rpBody').hidden=fold;$('rpFold').setAttribute('aria-expanded',String(!fold));}
+$('rpFold').addEventListener('click',()=>{rpFolded=!rpFolded;try{localStorage.setItem('v1-rp',rpFolded?'1':'0');}catch(e){}applyRp();});
 for(const [id,n] of [['waitMin',3],['waitSec',2]])$(id).addEventListener('input',e=>clean(e.target,n));
 const commitSet=()=>{if(!canEdit())return;const s=sec($('waitMin').value,$('waitSec').value);if(!Number.isFinite(s)){say('Seconds 00–59',true);render();return;}setStart(s);};
 $('waitMin').addEventListener('change',commitSet);$('waitSec').addEventListener('change',commitSet);
