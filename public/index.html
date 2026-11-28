@@ -684,7 +684,13 @@ $('setupRows').addEventListener('input',e=>{const t=e.target;if(t.classList.cont
 $('setupRows').addEventListener('change',e=>{if(!canEdit())return;const t=e.target,id=t.dataset.id||t.id.slice(5);
   if(t.classList.contains('sname')){setName(t.id.slice(5),t.value);return;}
   if(t.classList.contains('march-in')){const s=sec($(`mm-${id}`).value,$(`ms-${id}`).value);if(!Number.isFinite(s)){say('Seconds 00–59',true);render();return;}setMarch(id,s);}});
-$('setupRows').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur();});
+// ↑/↓ moves to the same field (name, march minutes, march seconds) in the row above/below; leaving a field saves it
+$('setupRows').addEventListener('keydown',e=>{const t=e.target;if(t.tagName!=='INPUT')return;
+  if(e.key==='Enter'){t.blur();return;}
+  if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;
+  const m=t.id.match(/^(name|mm|ms)-r(\d+)$/);if(!m)return;
+  const n=Number(m[2])+(e.key==='ArrowUp'?-1:1),to=$(`${m[1]}-r${n}`);if(!to)return;
+  e.preventDefault();to.focus();to.select();});
 // users fold the Rallying panel; remembered on this device
 let rpFolded=true;try{rpFolded=localStorage.getItem('v1-rp')!=='0';}catch(e){}
 function applyRp(){const fold=!canEdit()&&rpFolded;$('rpBody').hidden=fold;$('rpFold').setAttribute('aria-expanded',String(!fold));}
