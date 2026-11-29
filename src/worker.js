@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 
 // Keys a client may write into the shared room document.
-const KEY_OK = /^(rallyMin|rallySec|waitMin|waitSec|enemyMin|enemySec|soloMin|soloSec|def[234](Min|Sec)|defenseSelected|wosOffsetMs|waitFineMs|alert|r([1-9]|1[0-2])|attackTargetMode|attackManualTargetUtc|attackRecommendedUtc|attackRecBaseUtc|attackTargetUtc|p[0-5]|def|atk)$/;
+const KEY_OK = /^(rallyMin|rallySec|waitMin|waitSec|enemyMin|enemySec|soloMin|soloSec|def[234](Min|Sec)|defenseSelected|wosOffsetMs|waitFineMs|alert|rallyN|r([1-9]|1[0-9]|20)|attackTargetMode|attackManualTargetUtc|attackRecommendedUtc|attackRecBaseUtc|attackTargetUtc|p[0-5]|def|atk)$/;
 const MAX_MESSAGE = 8192;
 const MAX_VALUE = 400;
 const MAX_SOCKETS = 300;
