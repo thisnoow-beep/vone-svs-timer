@@ -55,7 +55,7 @@ button{cursor:pointer}
 button.pill{border:0;font-family:inherit;cursor:pointer;text-align:left}
 button.pill:disabled{cursor:default}
 button.pill:not(:disabled):active{transform:translateY(1px)}
-/* operator previewing the user screen: dashed accent ring on the pill, tap again to go back */
+/* operator on the user screen (the default): dashed accent ring on the pill, tap for the operator screen */
 .app-pill.preview{outline:1.5px dashed var(--accent);outline-offset:-1.5px}
 .live-pill{justify-self:end}
 /* phones: slightly smaller pills so name, sound and live count share one line */
@@ -414,7 +414,8 @@ const label=id=>S[id].name||id.toUpperCase(); // the enemy rally leader's name, 
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S={wosOffsetMs:0,alert:null,rallyN:DEF_R};for(const id of IDS)S[id]=blank();
 const ARRIVED_SHOW=10000; // an arrived rally stays on the list for 10 s as "Arrived"
-let role=LIVE?null:'operator',previewUser=false;
+// an operator also lands on the user screen; the pill switches to the operator screen (kept across reconnects)
+let role=LIVE?null:'operator',previewUser=LIVE;
 const isOperator=()=>role==='operator';
 const canEdit=()=>isOperator()&&!previewUser;
 
@@ -598,7 +599,7 @@ function renderLive(){
   renderSound();
   $('rolePart').hidden=!role||!LIVE;
   const asUser=!isOperator()||previewUser;
-  $('roleText').textContent=asUser?'User':'Operator';$('roleText').classList.toggle('op',!asUser||previewUser);$('appPill').classList.toggle('preview',previewUser);
+  $('roleText').textContent=asUser?'User':'Operator';$('roleText').classList.toggle('op',isOperator());$('appPill').classList.toggle('preview',isOperator()&&previewUser);
   $('appPill').disabled=!isOperator();
   $('appPill').title=isOperator()?(previewUser?'눌러서 운영자 화면으로 / Tap for operator screen':'눌러서 사용자 화면 보기 / Tap to preview user screen'):role?'참가자(보기 전용) / User (view only)':'';
 }
