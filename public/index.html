@@ -226,6 +226,9 @@ body.op #rallyPanel{order:3}
   .stepper{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"val val" "minus plus";row-gap:8px}
 }
 
+/* log out: last thing on the page */
+#logoutBtn{order:9;justify-self:center;padding:9px 16px}
+#logoutBtn.confirm{background:var(--text);border-color:var(--text);color:var(--bg)}
 /* participant password card */
 #ppCard{order:8}
 .pp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -382,6 +385,9 @@ body:not(.op) .rh{grid-template-columns:minmax(0,1fr) auto}
     </form>
     <div class="msg" id="ppMsg" role="status"></div>
   </section>
+
+  <!-- everyone: sign this device out (two presses, so a stray tap during a fight does nothing) -->
+  <button type="button" class="pill-btn" id="logoutBtn" hidden>Log out</button>
   </div>
 </main>
 <div class="alert-banner" id="alertBanner" role="alert" hidden>SWITCHING</div>
@@ -600,7 +606,7 @@ function renderLive(){
   $('rolePart').hidden=!role||!LIVE;
   const asUser=!isOperator()||previewUser;
   $('roleText').textContent=asUser?'User':'Operator';$('roleText').classList.toggle('op',isOperator());$('appPill').classList.toggle('preview',isOperator()&&previewUser);
-  $('appPill').disabled=!isOperator();
+  $('appPill').disabled=!isOperator();$('logoutBtn').hidden=!role;
   $('appPill').title=isOperator()?(previewUser?'눌러서 운영자 화면으로 / Tap for operator screen':'눌러서 사용자 화면 보기 / Tap to preview user screen'):role?'참가자(보기 전용) / User (view only)':'';
 }
 function renderStatic(){
@@ -752,6 +758,14 @@ async function ppSend(what){
   catch(x){ppSay('Offline: not changed',true);}
   $('ppBtn').disabled=false;}
 $('ppForm').addEventListener('submit',e=>{e.preventDefault();ppSend('change');});
+// Log out: first press arms it for 5 seconds, the second clears the login cookie and reloads (same room) to the login page.
+let loTimer=0;
+function loReset(t='Log out'){clearTimeout(loTimer);loTimer=0;$('logoutBtn').textContent=t;$('logoutBtn').classList.remove('confirm');}
+$('logoutBtn').addEventListener('click',async()=>{const b=$('logoutBtn');
+  if(!loTimer){b.textContent='Confirm log out';b.classList.add('confirm');loTimer=setTimeout(loReset,5000);return;}
+  loReset('…');b.disabled=true;
+  try{await fetch('/api/logout',{cache:'no-store',redirect:'manual'});location.reload();}
+  catch(e){b.disabled=false;loReset('Offline: try again');}});
 // Any screen whose login stopped being valid (password changed, 3 days passed) goes back to the login page.
 setInterval(()=>{if(LIVE&&document.visibilityState==='visible')fetch('/api/me',{cache:'no-store'}).then(r=>{if(r.status===401)location.reload();}).catch(()=>{});},60000);
 let folded=true;try{folded=localStorage.getItem('v1-fold')!=='0';}catch(e){}
