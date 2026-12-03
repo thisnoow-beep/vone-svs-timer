@@ -57,7 +57,12 @@ button.pill:disabled{cursor:default}
 button.pill:not(:disabled):active{transform:translateY(1px)}
 /* operator on the user screen (the default): dashed accent ring on the pill, tap for the operator screen */
 .app-pill.preview{outline:1.5px dashed var(--accent);outline-offset:-1.5px}
-.live-pill{justify-self:end}
+.dock-right{justify-self:end;display:flex;gap:6px}
+/* log out, right of the live count: icon only on phones until it is pressed */
+#logoutBtn{color:var(--muted)}
+#logoutBtn svg{width:15px;height:15px;flex:none}
+#logoutBtn.confirm{background:var(--text);color:var(--bg)}
+@media (max-width:640px){.dock{grid-template-columns:minmax(0,1fr) auto auto}#logoutBtn:not(.confirm):not(.note) span{display:none}}
 /* phones: slightly smaller pills so name, sound and live count share one line */
 @media (max-width:420px){.pill{font-size:12px;padding:7px 10px}.sound-pill{gap:5px}}
 /* sound: speaker + On (accent) / Off (muted, speaker crossed out) / Tap (on, but this phone still needs a tap to allow sound) */
@@ -226,9 +231,6 @@ body.op #rallyPanel{order:3}
   .stepper{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"val val" "minus plus";row-gap:8px}
 }
 
-/* log out: last thing on the page */
-#logoutBtn{order:9;justify-self:center;padding:9px 16px}
-#logoutBtn.confirm{background:var(--text);border-color:var(--text);color:var(--bg)}
 /* participant password card */
 #ppCard{order:8}
 .pp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -274,8 +276,14 @@ body:not(.op) .rh{grid-template-columns:minmax(0,1fr) auto}
 .setup-add .pill-btn{padding:7px 12px}
 
 .setup{display:grid;gap:6px}
-.srow{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto;grid-template-areas:"id name march side";gap:8px;align-items:center}
-.srow .sid{grid-area:id;color:var(--muted);font-weight:700;font-size:13px}
+.srow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"id name march side";gap:8px;align-items:center}
+/* the R number is a menu: pick another number and the whole rally moves there */
+.srow .sord{grid-area:id;display:flex;align-items:center;gap:4px}
+.srow .sord .pill-btn{padding:6px 9px}
+.srow .spos{appearance:none;-webkit-appearance:none;width:52px;color:var(--muted);font:700 13px/1.2 var(--font);border:1px solid color-mix(in srgb,var(--muted) 55%,var(--surface));border-radius:8px;padding:7px 14px 7px 7px;cursor:pointer;
+  background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) right 8px center/4px 4px no-repeat,linear-gradient(-45deg,transparent 50%,var(--muted) 50%) right 4px center/4px 4px no-repeat}
+.srow .spos:hover{color:var(--text);border-color:var(--text)}
+.srow .spos option{background:var(--surface);color:var(--text)}
 .srow .sname{grid-area:name;min-width:0;width:100%;font-weight:700;font-size:15px;background:var(--bg);border:1px solid var(--raised);border-radius:8px;padding:7px 9px}
 .srow .sname:focus{border-color:var(--accent);outline:none}
 .seg{grid-area:side;display:inline-flex;border:1px solid var(--raised);border-radius:999px;overflow:hidden}
@@ -291,7 +299,7 @@ body:not(.op) .rh{grid-template-columns:minmax(0,1fr) auto}
 .smarch .pill-btn{padding:4px 7px}
 .setup-foot{display:grid;gap:8px;border-top:1px solid var(--raised);padding-top:10px}
 @media (max-width:640px){
-  .srow{grid-template-columns:2.2em minmax(0,1fr) auto;grid-template-areas:"id name name" "march march side";column-gap:8px;row-gap:6px;padding-bottom:8px;border-bottom:1px solid var(--raised)}
+  .srow{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"id name name" "march march side";column-gap:8px;row-gap:6px;padding-bottom:8px;border-bottom:1px solid var(--raised)}
   .smarch{justify-self:start}.seg{justify-self:end}
 }
 .lrow .rid .sd{margin-right:5px}
@@ -385,17 +393,16 @@ body:not(.op) .rh{grid-template-columns:minmax(0,1fr) auto}
     </form>
     <div class="msg" id="ppMsg" role="status"></div>
   </section>
-
-  <!-- everyone: sign this device out (two presses, so a stray tap during a fight does nothing) -->
-  <button type="button" class="pill-btn" id="logoutBtn" hidden>Log out</button>
   </div>
 </main>
 <div class="alert-banner" id="alertBanner" role="alert" hidden>SWITCHING</div>
-<!-- bottom dock: app name and role (left), sound on/off (centre), live count (right) -->
+<!-- bottom dock: app name and role (left), sound on/off (centre), live count and log out (right) -->
 <div class="dock">
 <button type="button" class="pill app-pill" id="appPill" disabled>V1 Timer<span id="roomName"></span><span id="rolePart" hidden><span class="sep">&nbsp;/&nbsp;</span><span class="role" id="roleText"></span></span></button>
 <button type="button" class="pill sound-pill" id="soundBtn" aria-pressed="true" title="소리 켜기·끄기 / Sound on or off"><svg class="spk" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="wave" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path class="mute" d="M11 6l4 4M15 6l-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span id="soundText">On</span></button>
-<div class="pill live-pill" id="livePill" role="status"><span class="dot" id="liveDot"></span><span id="liveText"></span></div>
+<div class="dock-right"><div class="pill live-pill" id="livePill" role="status"><span class="dot" id="liveDot"></span><span id="liveText"></span></div>
+<!-- sign this device out (two presses, so a stray tap during a fight does nothing) -->
+<button type="button" class="pill" id="logoutBtn" title="로그아웃 / Log out" aria-label="Log out" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 2.5h-4v11h4M6.5 8h7M10.5 5l3 3-3 3"/></svg><span id="logoutText">Log out</span></button></div>
 </div>
 
 <script>
@@ -409,7 +416,7 @@ const ROOM=(()=>{const r=new URLSearchParams(location.search).get('room')||'';re
    r1..r4: one enemy rally each {set: rally time in s (start value), march: leader march time in s,
            pressedUtc: game UTC ms when Start was pressed (null = idle), arrival: game UTC ms (null = idle)}
    wosOffsetMs: game clock minus server UTC. alert: {at, id} when an operator pressed Switching. */
-const MAX_R=20,DEF_R=10,IDS=Array.from({length:MAX_R},(_,i)=>'r'+(i+1)); // R1..R20; the room shows rallyN of them (default 10)
+const MAX_R=30,DEF_R=10,IDS=Array.from({length:MAX_R},(_,i)=>'r'+(i+1)); // R1..R30; the room shows rallyN of them (default 10)
 const SIDES=['enemy','state','kor'],SIDE_LABEL={enemy:'Enemy',state:'State',kor:'Hold'}; // 'kor' stays the stored value; only the label changed
 const blank=()=>({name:'',side:'enemy',set:300,march:40,pressedUtc:null,arrival:null});
 // rows in use: the operators' count, but never hiding a rally that still has a name or a timer
@@ -479,6 +486,12 @@ function nudge(id,deltaMs){const r=S[id],now=gameNow();if(!running(r,now))return
 function setMarch(id,s){const r=S[id];s=Math.max(0,Math.min(5999,s));if(running(r,gameNow()))r.arrival+=(s-r.march)*1000;r.march=s;push(id);}
 function addRally(){if(S.rallyN>=MAX_R){say(`Max ${MAX_R} rallies`,true);return;}S.rallyN=Math.max(S.rallyN,rallyCount())+1;push('rallyN');}
 function removeRally(){const n=rallyCount(),id=IDS[n-1];if(n<=1)return;if(inUse(S[id])){say(`${id.toUpperCase()} is in use: clear its name first`,true);return;}S.rallyN=n-1;push('rallyN');}
+// Moves a whole rally (name, side, march time and a running timer) to another R number; the ones between shift by one.
+function moveRally(id,to){
+  const ids=IDS.slice(0,rallyCount()),from=ids.indexOf(id);if(from<0||!ids[to]||to===from)return;
+  const name=label(id),all=ids.map(x=>S[x]);all.splice(to,0,...all.splice(from,1));ids.forEach((x,i)=>{S[x]=all[i];});
+  push(...ids.slice(Math.min(from,to),Math.max(from,to)+1));say(`${name} moved to ${ids[to].toUpperCase()}`);
+}
 function setStart(s){s=Math.max(0,Math.min(5999,s));for(const id of IDS)S[id].set=s;push(...IDS);} // one start value for every rally; it never moves a running rally
 function setOffset(next){
   const after=Math.max(-5000,Math.min(5000,Math.round(next/100)*100)),delta=after-S.wosOffsetMs;if(!delta)return;
@@ -547,8 +560,10 @@ function playClip(buf,delaySec=0,offset=0,dur){const c=audio();if(!soundOn||!c||
 // Sounds already queued for a rally (up to 0.6 s ahead) are cancelled the moment that rally is stopped or its time changes.
 const queued={};
 function track(id,sig,node){if(!node)return;(queued[id]=queued[id]||[]).push({sig,node});node.onended=()=>{const q=queued[id];if(q){const i=q.findIndex(x=>x.node===node);if(i>=0)q.splice(i,1);}};}
-function cancelStale(now){for(const id of IDS){const q=queued[id];if(!q||!q.length)continue;const r=S[id],sig=running(r,now)?Math.round(r.arrival-S.wosOffsetMs):null;
-  for(const x of q.slice())if(x.sig!==sig){try{x.node.stop();}catch(e){}q.splice(q.indexOf(x),1);}}}
+// (matched by arrival time, not by R number, so reordering rallies never cuts a sound)
+function cancelStale(now){const sigs=new Set(IDS.filter(id=>running(S[id],now)).map(id=>Math.round(S[id].arrival-S.wosOffsetMs)));
+  for(const id of IDS){const q=queued[id];if(!q||!q.length)continue;
+  for(const x of q.slice())if(!sigs.has(x.sig)){try{x.node.stop();}catch(e){}q.splice(q.indexOf(x),1);}}}
 function chime(delaySec){const c=audio();if(!soundOn||!c||c.state!=='running')return;const t=Math.max(c.currentTime,c.currentTime+delaySec-lat());
   for(const [f,d,v] of [[1319,.9,.35],[2637,.5,.15]]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05);}}
 for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>{const c=audio();if(c&&c.state!=='running')c.resume().catch(()=>{});},{passive:true});
@@ -589,9 +604,10 @@ let annReady=false,ann={},setTimer=0,editTimer=0;
 const annSig=id=>{const r=S[id];return r.arrival==null||!isEnemy(id)?null:[Math.round(r.pressedUtc-S.wosOffsetMs),Math.round(r.arrival-S.wosOffsetMs)];};
 function annBaseline(){for(const id of IDS)ann[id]=annSig(id);annReady=true;}
 function announce(){
-  if(!annReady)return;let started=false,edited=false;const now=gameNow();
-  for(const id of IDS){const a=annSig(id),b=ann[id];ann[id]=a;if(!a)continue;
-    if(!b||a[0]!==b[0])started=true;else if(a[1]!==b[1]&&S[id].arrival>now)edited=true;}
+  if(!annReady)return;let started=false,edited=false;const now=gameNow(),before=Object.values(ann).filter(Boolean);
+  // a rally is recognised by when Start was pressed, so moving it to another R number says nothing
+  for(const id of IDS){const a=annSig(id);ann[id]=a;if(!a)continue;const same=before.filter(b=>b[0]===a[0]);
+    if(!same.length)started=true;else if(!same.some(b=>b[1]===a[1])&&S[id].arrival>now)edited=true;}
   if(started){clearTimeout(setTimer);setTimer=setTimeout(()=>playClip(clips.set),150);} // several Starts in a row: one "Timer set"
   else if(edited){clearTimeout(editTimer);editTimer=setTimeout(()=>playClip(clips.edit),1200);}
 }
@@ -616,7 +632,10 @@ function renderStatic(){
   $('offsetText').textContent=S.wosOffsetMs?signed(S.wosOffsetMs):'0.0';$('offsetText').classList.toggle('set',!!S.wosOffsetMs);
   const act=document.activeElement,put=(el,v)=>{if(el&&el!==act&&el.value!==v)el.value=v;};
   put($('waitMin'),pad(Math.floor(S.r1.set/60)));put($('waitSec'),pad(S.r1.set%60));
-  const rn=rallyCount();IDS.forEach((id,i)=>{const row=$(`srow-${id}`);if(row.hidden!==(i>=rn))row.hidden=i>=rn;});
+  const rn=rallyCount();IDS.forEach((id,i)=>{const row=$(`srow-${id}`);if(row.hidden!==(i>=rn))row.hidden=i>=rn;
+    const p=$(`pos-${id}`);if(p.length!==rn)p.innerHTML=IDS.slice(0,rn).map((x,k)=>`<option value="${k}">${x.toUpperCase()}</option>`).join('');
+    if(i<rn&&p.value!==String(i))p.value=String(i);
+    $(`up-${id}`).disabled=i===0;$(`dn-${id}`).disabled=i>=rn-1;});
   $('rAdd').disabled=rn>=MAX_R;$('rDel').disabled=rn<=1||inUse(S[IDS[rn-1]]);$('rN').textContent=`R1–R${rn}`;
   for(const id of IDS){const r=S[id];put($(`name-${id}`),r.name);put($(`mm-${id}`),pad(Math.floor(r.march/60)));put($(`ms-${id}`),pad(r.march%60));
     $(`srow-${id}`).querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.side===r.side)));}
@@ -634,7 +653,9 @@ function buildRallies(){
       <div class="grp">${[[100,'+0.1s'],[1000,'+1s'],[10000,'+10s']].map(([d,t])=>`<button type="button" class="pill-btn" data-id="${id}" data-wait="${d}">${t}</button>`).join('')}</div>
     </div></div>`).join('');
   $('setupRows').innerHTML=IDS.map(id=>`<div class="srow" id="srow-${id}">
-    <span class="sid">${id.toUpperCase()}</span>
+    <span class="sord"><button type="button" class="pill-btn" id="up-${id}" data-id="${id}" data-step="-1" title="위로 / Move up" aria-label="${id.toUpperCase()} move up">−</button>
+      <select class="spos" id="pos-${id}" data-id="${id}" title="순서 바꾸기 / Move to" aria-label="${id.toUpperCase()} position"></select>
+      <button type="button" class="pill-btn" id="dn-${id}" data-id="${id}" data-step="1" title="아래로 / Move down" aria-label="${id.toUpperCase()} move down">+</button></span>
     <input class="sname" id="name-${id}" maxlength="16" placeholder="Name" aria-label="${id.toUpperCase()} rally leader name" autocomplete="off">
     <span class="smarch"><button type="button" class="pill-btn" data-id="${id}" data-march="-1">−1</button>
       <span class="mmss"><input id="mm-${id}" data-id="${id}" class="march-in" inputmode="numeric" maxlength="3" aria-label="${id.toUpperCase()} march minutes"><span class="colon">:</span><input id="ms-${id}" data-id="${id}" class="march-in" inputmode="numeric" maxlength="2" aria-label="${id.toUpperCase()} march seconds"></span>
@@ -699,12 +720,14 @@ const clean=(el,n)=>{const v=el.value.replace(/\D/g,'').slice(0,n);if(v!==el.val
 $('setupRows').addEventListener('click',e=>{
   if(!canEdit())return;const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;
   if(b.dataset.side)setSide(id,b.dataset.side);
+  else if(b.dataset.step)moveRally(id,IDS.indexOf(id)+Number(b.dataset.step));
   else if(b.dataset.march)setMarch(id,S[id].march+Number(b.dataset.march));
 });
 $('rAdd').addEventListener('click',()=>{if(canEdit())addRally();});
 $('rDel').addEventListener('click',()=>{if(canEdit())removeRally();});
 $('setupRows').addEventListener('input',e=>{const t=e.target;if(t.classList.contains('march-in'))clean(t,t.id.startsWith('mm-')?3:2);});
 $('setupRows').addEventListener('change',e=>{if(!canEdit())return;const t=e.target,id=t.dataset.id||t.id.slice(5);
+  if(t.classList.contains('spos')){const to=Number(t.value);t.value=String(IDS.indexOf(id));moveRally(id,to);$(`pos-${IDS[to]}`).focus({preventScroll:true});return;}
   if(t.classList.contains('sname')){setName(t.id.slice(5),t.value);return;}
   if(t.classList.contains('march-in')){const s=sec($(`mm-${id}`).value,$(`ms-${id}`).value);if(!Number.isFinite(s)){say('Seconds 00–59',true);render();return;}setMarch(id,s);}});
 // ↑/↓ moves to the same field (name, march minutes, march seconds) in the row above/below; leaving a field saves it
@@ -760,12 +783,13 @@ async function ppSend(what){
 $('ppForm').addEventListener('submit',e=>{e.preventDefault();ppSend('change');});
 // Log out: first press arms it for 5 seconds, the second clears the login cookie and reloads (same room) to the login page.
 let loTimer=0;
-function loReset(t='Log out'){clearTimeout(loTimer);loTimer=0;$('logoutBtn').textContent=t;$('logoutBtn').classList.remove('confirm');}
+function loText(t,cls){const b=$('logoutBtn');$('logoutText').textContent=t;b.setAttribute('aria-label',t);b.classList.toggle('confirm',cls==='confirm');b.classList.toggle('note',cls==='note');}
+function loReset(){clearTimeout(loTimer);loTimer=0;loText('Log out');}
 $('logoutBtn').addEventListener('click',async()=>{const b=$('logoutBtn');
-  if(!loTimer){b.textContent='Confirm log out';b.classList.add('confirm');loTimer=setTimeout(loReset,5000);return;}
-  loReset('…');b.disabled=true;
+  if(!loTimer){loText('Log out?','confirm');loTimer=setTimeout(loReset,5000);return;}
+  loReset();b.disabled=true;
   try{await fetch('/api/logout',{cache:'no-store',redirect:'manual'});location.reload();}
-  catch(e){b.disabled=false;loReset('Offline: try again');}});
+  catch(e){b.disabled=false;loText('Offline','note');setTimeout(()=>{if(!loTimer)loReset();},5000);}});
 // Any screen whose login stopped being valid (password changed, 3 days passed) goes back to the login page.
 setInterval(()=>{if(LIVE&&document.visibilityState==='visible')fetch('/api/me',{cache:'no-store'}).then(r=>{if(r.status===401)location.reload();}).catch(()=>{});},60000);
 let folded=true;try{folded=localStorage.getItem('v1-fold')!=='0';}catch(e){}
