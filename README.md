@@ -4,7 +4,7 @@ WOS SvS 수성 타이머입니다. 거의 동시에 들어오는 집결(기본 1
 
 - 운영자(1~2명): 아래쪽 `Setup` 표에서 R1~R10(필요하면 `+ Add rally`로 최대 R30)마다 집결장 이름, 행군시간(±1), 소속(Enemy · State · Hold)을 미리 정합니다. 순서는 R번호 양옆의 −/+로 한 칸씩, 또는 R번호를 눌러 옮길 번호를 고르면 바뀌고, 이름·소속·행군시간과 진행 중인 타이머가 함께 옮겨집니다. 맨 앞 체크박스를 켠 집결만 위쪽 `Rallying` 목록에 R번호 순서로 나옵니다(이름을 넣으면 자동으로 켜짐). 집결이 열리면 위쪽 `Rallying` 목록에서 Start를 누르고, 게임 화면의 집결 시간에 맞춰 ±10/±1/±0.1초로 보정합니다. 시작값(기본 5:00)은 Setup 아래에서 한 번에 정합니다.
 - 운영자도 접속하면 사용자 화면부터 보입니다. 왼쪽 아래 알약을 누르면 운영자 화면과 사용자 화면이 서로 바뀝니다.
-- 소속: Enemy(상대), State(같은 서버 우호 연맹, 초록), Hold(우리 연맹 점령, 파랑). 큰 Next 타이머·음성·Gap은 Enemy 집결만 따릅니다.
+- 소속: Enemy(상대), State(같은 서버 우호 연맹, 초록), Hold(우리 서버에서 점령하기로 한 연맹, 파랑). 큰 Next 타이머·음성·Gap은 Enemy 집결만 따릅니다.
 - 참가자: 접기 메뉴 `Rallying`에서 진행 중인 집결(집결 남은 시간, 출발 후에는 도착까지 남은 시간)을 보고 게임과 다르면 운영자에게 알립니다.
 - 음성(영어, 1.2배속): 가장 먼저 도착하는 Enemy 집결 기준으로 59~30, 10~1을 읽고 도착마다 띵. "Rally departure!"는 첫 집결과, 앞 집결과 도착 틈이 5초 이상인 집결에만. 그 밖에 "Timer set", "Timing edited.", "Switching! Switching!".
 
@@ -32,7 +32,7 @@ pnpm exec wrangler secret put SESSION_SECRET   # 쿠키 서명용 무작위 값
 | 경로 | 내용 |
 |---|---|
 | `public/index.html` | V1 Timer 화면 (Now · Switching · Rallying · Next · Arrivals · Setup). PC(폭 1100px 이상) 운영자는 왼쪽 조작 영역 + 오른쪽 공용 화면 |
-| `public/guide.html` | 사용 가이드 (`/guide`, 로그인 없이 열림) |
+| `public/guide.html` | 사용 가이드 (`/guide`, 로그인 없이 열림, 브라우저 언어에 따라 한국어·영어) |
 | `public/legacy.html` | 이전 화면 (`/legacy`) |
 | `public/fonts/` | D2Coding 웹폰트 (화면에 쓰는 글자만 남긴 것, SIL OFL) |
 | `public/voice/defense.*` | 이전 화면용 한글 안내 음성 |
